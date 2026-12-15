@@ -397,6 +397,7 @@ nav.toc { border-bottom: 0; }
           <input type="number" id="m-sanjae" value="" min="0" max="20" step="0.001" placeholder="고지서의 요율" inputmode="decimal">
           <span class="hint">산재보험은 업종마다 요율이 달라 직접 입력합니다. 사업주가 전액 부담하며, 비워 두면 합계에서 빠집니다.</span>
         </div>
+        <label class="check"><input type="checkbox" id="m-3mo" checked> 같은 매장에서 3개월 이상 계속 일할 예정이에요 (월 60시간 미만이어도 고용보험 가입 대상)</label>
         <label class="check"><input type="checkbox" id="m-duru"> 두루누리 지원을 받는다고 보고 계산할래요 (국민연금·고용보험 80% 감면)</label>
         <label class="check"><input type="checkbox" id="m-small" checked> 직원이 상시 10명 미만이고, 이 직원은 최근 1년간 고용보험·국민연금 가입 이력이 없어요 (두루누리 확인용)</label>
         <label class="check"><input type="checkbox" id="m-sev" checked> 1년 이상 근무할 예정이라 퇴직금도 매달 따로 모아 둘래요</label>
@@ -451,14 +452,14 @@ nav.toc { border-bottom: 0; }
             <tr><td>기본급</td><td>시급 × (1주 근무시간 × 4.345주 − 결근한 시간)</td><td>항상 (결근한 날은 무급)</td></tr>
             <tr><td>주휴수당</td><td>(1주 시간 ÷ 40) × 8 × 시급 × (4.345주 − 결근이 있었던 주)</td><td>주 15시간 이상, 그 주 개근</td></tr>
             <tr><td>야간 가산수당</td><td>시급 × 50% × 야간 근무시간</td><td>상시 5명 이상 매장</td></tr>
-            <tr><td>4대보험 사업주 몫</td><td>월급 × 아래 요율표의 사업주 요율</td><td>월 60시간 이상 직원</td></tr>
+            <tr><td>4대보험 사업주 몫</td><td>월급 × 아래 요율표의 사업주 요율</td><td>월 60시간 이상 직원 (고용보험은 3개월 이상 계속 일하면 60시간 미만도)</td></tr>
             <tr><td>퇴직금 적립</td><td>월급 ÷ 12 (참고용 어림값)</td><td>1년 이상, 주 15시간 이상</td></tr>
           </tbody>
         </table>
       </div>
       <ul>
         <li><strong>밤 10시~다음 날 오전 6시</strong> 근무는 상시 <strong>5명 이상</strong> 사업장이면 통상임금의 <mark>50%</mark>를 더 줘야 합니다. <strong>4명 이하 매장은 가산 의무가 없습니다.</strong></li>
-        <li><strong>월 60시간 이상</strong> 일하는 직원은 <strong>4대보험 가입 대상</strong>이 됩니다. 이 계산기는 월 근무시간이 60시간을 넘으면 알려 드립니다.</li>
+        <li><strong>월 60시간 이상</strong> 일하는 직원은 <strong>4대보험 가입 대상</strong>이 됩니다. 이 계산기는 월 근무시간이 60시간을 넘으면 알려 드립니다. 60시간 미만이어도 <strong>3개월 이상 계속</strong> 일하면 <strong>고용보험</strong>은 가입 대상이라, 체크하면 고용보험료를 계산에 넣습니다.</li>
         <li>직원 실수령액은 월급에서 <strong>직원 몫 4대보험만</strong> 뺀 금액입니다. <strong>소득세와 지방소득세는 빼지 않았습니다.</strong></li>
         <li>퇴직금 월 적립은 <strong>"한 달 월급의 1/12"</strong>로 잡은 어림값입니다. 실제 퇴직금은 퇴직 직전 3개월 임금으로 계산하므로 아래 퇴직금 계산기로 다시 확인하세요.</li>
       </ul>
@@ -644,6 +645,7 @@ nav.toc { border-bottom: 0; }
     <a href="pop.html">행사 POP 만들기</a>
     <a href="juhyu.html">주휴수당 알아보기</a>
     <a href="toejik.html">퇴직금 알아보기</a>
+    <a href="boheom.html">4대보험·두루누리 알아보기</a>
     <a href="about.html">운영자 소개</a>
     <a href="privacy.html">개인정보처리방침</a>
     <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
@@ -687,9 +689,23 @@ nav.toc { border-bottom: 0; }
     empOwner: 0.009 + 0.0025, // 사업주: 실업급여 0.9% + 고용안정·직업능력개발 0.25% (150인 미만)
     duruRate: 0.8, duruBaseMax: 2300000, duruLimit: 2700000 // 두루누리: 80%, 230만원 상한 기준, 270만원 미만
   };
-  function insurance(gross, monthH, duru) {
+  // longTerm: 같은 사업에서 3개월 이상 계속 근로 → 월 60시간 미만이어도 고용보험 적용 (고용보험법 시행령 제3조 제2항)
+  function insurance(gross, monthH, duru, longTerm) {
     var r = { owner: {}, worker: {}, eligible: monthH >= 60 };
-    if (!r.eligible || gross <= 0) { r.owner = { pension: 0, health: 0, care: 0, emp: 0 }; r.worker = { pension: 0, health: 0, care: 0, emp: 0 }; return r; }
+    if (gross <= 0 || (!r.eligible && !longTerm)) { r.owner = { pension: 0, health: 0, care: 0, emp: 0 }; r.worker = { pension: 0, health: 0, care: 0, emp: 0 }; return r; }
+    if (!r.eligible) {
+      // 60시간 미만 + 3개월 이상: 고용보험만 (국민연금·건강보험은 0원)
+      r.empOnly = true;
+      r.owner = { pension: 0, health: 0, care: 0, emp: gross * RATE.empOwner };
+      r.worker = { pension: 0, health: 0, care: 0, emp: gross * RATE.empWorker };
+      r.duru = duru && gross < RATE.duruLimit;
+      if (r.duru) {
+        var eBase = Math.min(gross, RATE.duruBaseMax);
+        r.owner.emp -= eBase * RATE.empOwner * RATE.duruRate;
+        r.worker.emp -= eBase * RATE.empWorker * RATE.duruRate;
+      }
+      return r;
+    }
     var pBase = Math.min(Math.max(gross, RATE.pensionMin), RATE.pensionMax);
     var health = gross * RATE.health, care = health * RATE.care;
     r.owner = { pension: pBase * RATE.pension, health: health, care: care, emp: gross * RATE.empOwner };
@@ -728,7 +744,7 @@ nav.toc { border-bottom: 0; }
     var jh = weeklyHolidayPay(wage, weekH, true) * fullWeeks;
     var nt = five ? wage * 0.5 * Math.min(night, weekH) * WEEKS_PER_MONTH : 0;
     var gross = base + jh + nt;
-    var insr = insurance(gross, monthH, duru);
+    var insr = insurance(gross, monthH, duru, document.getElementById('m-3mo').checked);
     var sanjae = gross * sanjaeRate / 100;
     var ins = sum(insr.owner) + sanjae;
     var empDed = sum(insr.worker);
@@ -750,8 +766,9 @@ nav.toc { border-bottom: 0; }
     if (weekH < 15) flag(false, '주 15시간 미만이라 주휴수당과 퇴직금 대상이 아니에요.');
     if (absDays > 0) flag(false, '결근 ' + absDays + '일을 기본급에서 빼고, 결근이 있었던 ' + absWeeks + '주는 주휴수당을 0원으로 계산했어요' + (weekH >= 15 ? ' (주휴수당 ' + won(weeklyHolidayPay(wage, weekH, true) * absWeeks) + ' 줄어듦).' : '.'));
     if (monthH >= 60) flag(true, '월 근무시간이 약 ' + Math.round(monthH) + '시간으로 60시간 이상이라 4대보험 가입 대상이에요.');
-    else if (gross > 0) flag(false, '월 근무시간이 60시간 미만이라 국민연금·건강·고용보험은 0원으로 계산했어요. 산재보험은 근무시간과 관계없이 적용돼요.');
-    if (insr.duru) flag(true, '두루누리 지원 80%를 국민연금·고용보험에 반영했어요.');
+    else if (gross > 0 && insr.empOnly) flag(true, '월 근무시간이 60시간 미만이라 국민연금·건강보험은 0원이에요. 3개월 이상 계속 일하면 고용보험은 가입 대상이라 고용보험료는 계산에 넣었어요. 산재보험은 근무시간과 관계없이 적용돼요.');
+    else if (gross > 0) flag(false, '월 근무시간이 60시간 미만이라 국민연금·건강·고용보험은 0원으로 계산했어요. 다만 3개월 이상 계속 일하면 고용보험은 가입해야 해요. 산재보험은 근무시간과 관계없이 적용돼요.');
+    if (insr.duru) flag(true, insr.empOnly ? '두루누리 지원 80%를 고용보험에 반영했어요.' : '두루누리 지원 80%를 국민연금·고용보험에 반영했어요.');
     else if (duru && gross >= RATE.duruLimit) flag(false, '월 보수가 270만원 이상이라 두루누리 지원을 반영하지 않았어요.');
     if (!(sanjaeRate > 0)) flag(false, '산재보험료율을 넣지 않아 산재보험은 합계에서 빠졌어요.');
     if (night > 0 && !five) flag(false, '4명 이하 매장은 야간 가산수당 의무가 없어 0원으로 계산했어요.');

@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>편의점 알바 4대보험 가입 조건과 두루누리 지원, 사장님 부담금 계산 (2026년) | 편의점 인건비 계산기</title>
+<meta name="description" content="알바 4대보험 가입 조건(월 60시간·주 15시간 기준)과 2026년 요율, 사장님·직원 부담금 계산 예시를 정리했습니다. 두루누리 사회보험료 지원(80%) 대상과 신청 방법, 초단시간·수습·미가입 불이익까지 쉽게 설명합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: 한 열 문서형. 각 계산기는 입력 카드 + 영수증 모양 결과, 아래에 설명 글 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #fffdf7;
+  --fg: #1b2230;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --accent: #1d4ed8;
+  --accent-soft: #e6edfd;
+  --ok: #0f7a4a;
+  --ok-soft: #e3f4ec;
+  --warn: #a45a00;
+  --warn-soft: #fdf1e1;
+  --font-display: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+    --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+    --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+  --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+  --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { color: var(--muted); max-width: 62ch; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 0.8rem; letter-spacing: 0.02em; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+nav.toc {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; gap: 4px; overflow-x: auto; padding-block: 8px;
+}
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; font-size: 0.92rem; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+.field input[type="number"], .field input[type="date"] {
+  width: 100%; font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { flex: 1; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; font-family: var(--font-body); }
+.tool-btn { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.tool-btn:hover, .tool-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; }
+.check input { margin-top: 5px; accent-color: var(--accent); }
+/* 영수증 모양 결과 */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 20px 18px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.receipt .r-title { text-align: center; font-weight: 600; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--muted); }
+.receipt .r-line { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-line span:first-child { font-family: var(--font-body); }
+.receipt .r-line span:last-child { text-align: right; white-space: nowrap; }
+.receipt hr { border: 0; border-top: 1px dashed var(--line); margin: 6px 0; width: 100%; }
+.receipt .r-sub { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; font-size: 0.8rem; color: var(--muted); }
+.receipt .r-sub div { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-sub span:first-child { font-family: var(--font-body); }
+.receipt .r-total { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.15rem; gap: 12px; }
+.receipt .r-total span:first-child { font-family: var(--font-body); }
+.receipt .r-note { font-family: var(--font-body); font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.status { font-family: var(--font-body); font-size: 0.85rem; padding: 6px 10px; border-radius: 6px; line-height: 1.5; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+strong { font-weight: 700; }
+.explain strong, .faq strong { color: var(--fg); }
+mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+.key { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.key p { font-weight: 500; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { opacity: 0.9; outline: 2px solid var(--accent); outline-offset: 2px; }
+.explain { display: flex; flex-direction: column; gap: 12px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { font-weight: 600; font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; border-left: 4px solid var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { font-weight: 500; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details p { margin-top: 8px; color: var(--muted); }
+.faq { display: flex; flex-direction: column; gap: 8px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="design-b">
+/* 디자인 시안 덮어쓰기: 원본 style 뒤에 이 블록 하나만 추가하면 적용됩니다 */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; }
+nav.toc::-webkit-scrollbar { display: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 76px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.field input[type="number"], .field input[type="date"] { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; cursor: pointer; min-height: 34px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.6; cursor: pointer; }
+.check input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.receipt { display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums; min-width: 0; }
+.receipt .r-line, .receipt .r-total { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.receipt .r-line span:last-child, .receipt .r-total span:last-child { margin-left: auto; text-align: right; white-space: nowrap; }
+.receipt .r-line span:first-child, .receipt .r-total span:first-child, .receipt .r-title, .receipt .r-note, .status { font-family: var(--font-body); }
+.receipt hr { border: 0; margin: 6px 0; width: 100%; }
+.status { font-size: 0.85rem; padding: 7px 11px; line-height: 1.5; }
+strong { font-weight: 700; }
+.key { display: flex; flex-direction: column; gap: 6px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 0.95rem; min-height: 44px; }
+.explain { display: flex; flex-direction: column; gap: 14px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+details summary { cursor: pointer; }
+details p { margin-top: 8px; }
+.faq { display: flex; flex-direction: column; }
+.notice { display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* 시안 B · 생기: 파랑 띠 머리글, 노란 가격표 버튼, 진짜 영수증처럼 톱니 모양 결과. 둥글고 밝은 매장 느낌 */
+:root {
+  --bg: #eef4fd; --surface: #ffffff; --paper: #fffef9; --fg: #10213f; --muted: #52607e; --line: #d3dff0;
+  --accent: #1560f0; --accent-soft: #e0ebff; --on-accent: #ffffff;
+  --hero-a: #1560f0; --hero-b: #08a6bd; --on-hero: #ffffff; --on-hero-muted: #dbe8ff;
+  --pop: #ffd43b; --on-pop: #3a2c00; --mark: #ffe580; --key-bg: #fff8d8;
+  --ink: #0f1d36; --on-ink: #d8ff5c; --shadow: 0 1px 2px #10213f12, 0 10px 28px -14px #1560f055; --receipt-shadow: #10213f26;
+  --ok: #08815a; --ok-soft: #dcf4e9; --warn: #bd520a; --warn-soft: #ffecdc;
+  --font-display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans KR", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { padding-block: 0 80px; gap: 44px; }
+header {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-block: calc(env(safe-area-inset-top, 0px) + 44px) 52px;
+  color: var(--on-hero);
+  border-image: linear-gradient(120deg, var(--hero-a) 30%, var(--hero-b)) fill 0 / 0 / 0 100vmax;
+}
+h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 400; line-height: 1.15; color: var(--on-hero); }
+.lead { color: var(--on-hero-muted); font-size: 1.02rem; max-width: 54ch; }
+.badge { background: var(--pop); color: var(--on-pop); font-weight: 700; font-size: 0.82rem; padding: 4px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+nav.toc { background: var(--bg); gap: 8px; padding-block: 10px; margin-top: -30px; }
+nav.toc a { background: var(--surface); color: var(--fg); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; box-shadow: var(--shadow); }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+h2 { font-size: clamp(1.55rem, 5.5vw, 2rem); font-weight: 400; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 10px; height: 1.1em; border-radius: 4px; background: var(--pop); flex: none; }
+h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
+.card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+.field label { font-weight: 700; font-size: 0.92rem; }
+.field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
+.chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 20px 10px repeat-x; }
+.receipt .r-title { text-align: center; font-weight: 700; letter-spacing: 0.14em; font-size: 0.82rem; color: var(--muted); padding-bottom: 10px; margin-bottom: 4px; border-bottom: 2px dashed var(--line); }
+.receipt hr { border-top: 2px dashed var(--line); }
+.receipt .r-total { align-items: baseline; font-weight: 700; }
+.receipt .r-total span:last-child { font-size: 1.5rem; color: var(--accent); }
+.receipt .r-note { font-size: 0.78rem; color: var(--muted); line-height: 1.55; }
+.status { border-radius: 10px; font-weight: 500; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+mark { background: linear-gradient(transparent 50%, var(--mark) 50%); color: inherit; font-weight: 700; padding: 0 2px; }
+.key { background: var(--key-bg); border: 2px dashed var(--pop); border-radius: 16px; padding: 16px 18px; }
+.key p { font-weight: 700; }
+.key ol, .key ul { margin: 0; padding-left: 1.3em; }
+.formula { background: var(--ink); color: var(--on-ink); font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; padding: 14px 18px; border-radius: 14px; }
+.table-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
+table { font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+td.num { font-family: var(--font-mono); }
+.faq { gap: 10px; }
+details { background: var(--surface); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
+details[open] { outline: 2px solid var(--accent); outline-offset: -2px; }
+details summary { font-weight: 700; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+details p { color: var(--muted); }
+.btn-link { padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 2px dashed var(--line); padding-top: 24px; }
+nav.toc { border-bottom: 0; }
+.card, .receipt, .formula, details { border: 0; }
+.tool-btn { border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 5px 12px; min-height: 32px; }
+.tool-btn:hover, .tool-btn:focus-visible { background: var(--accent); color: var(--on-accent); }
+.site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
+.chip:hover, .chip:focus-visible { color: var(--on-pop); }
+</style>
+<style>
+.site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+.site-links a { color: var(--muted); }
+.site-links a:hover, .site-links a:focus-visible { color: var(--accent); }
+</style>
+<link rel="canonical" href="https://lungdary.github.io/storecal/boheom.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="편의점 알바 4대보험, 사장님이 꼭 알아야 할 가입 조건과 두루누리 지원">
+<meta property="og:description" content="월 60시간 가입 기준, 2026년 4대보험 요율과 사장님·직원 부담 계산 예시, 두루누리 80% 지원 조건과 신청 방법 정리">
+<meta property="og:url" content="https://lungdary.github.io/storecal/boheom.html">
+<style>
+/* 글 페이지: 어르신도 읽기 쉽게 글자를 키우고 줄 간격을 넓힘 */
+.article { display: flex; flex-direction: column; gap: 48px; font-size: 1.125rem; line-height: 1.85; }
+.article .explain { max-width: 64ch; }
+.article h3 { font-size: 1.2rem; margin-top: 8px; }
+.article table { font-size: 1rem; }
+.article .small { font-size: 0.95rem; color: var(--muted); }
+.article details { font-size: 1.05rem; }
+.article details p { color: var(--fg); }
+header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
+.article .formula { white-space: normal; }
+.article td, .article th { white-space: nowrap; }
+.article table.multi td { white-space: normal; }
+.article table:not(.multi) th:not(:first-child) { text-align: right; }
+@media (max-width: 480px) { .article th, .article td { padding: 10px 8px; } .article table { font-size: 0.95rem; } }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "주 15시간 미만 알바도 4대보험에 가입해야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "국민연금·건강보험·고용보험은 월 60시간 미만이면 원칙적으로 의무가 아닙니다. 하지만 산재보험은 근무시간과 관계없이 적용되고, 같은 매장에서 3개월 이상 계속 일하면 고용보험도 가입해야 합니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "알바가 4대보험을 빼 달라고 하면 안 해도 되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "가입 조건을 채운 직원은 법에 따라 당연히 가입하는 대상이라, 직원이 원한다고 빼 주는 규정은 없습니다. 나중에 적발되면 직원 몫까지 사장님 앞으로 최대 3년 치가 고지될 수 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "2026년 4대보험 사장님 부담률은 얼마인가요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "국민연금 4.75%, 건강보험 3.595%, 장기요양은 건강보험료의 13.14% 중 절반, 고용보험 1.15%(실업급여 0.9% + 고용안정·직업능력개발 0.25%, 150명 미만 기준), 산재보험은 업종별 요율 전액입니다. 도소매·음식·숙박업 산재보험료율은 출퇴근재해 요율을 더해 0.86%입니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "두루누리 지원은 사장님도 받나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 국민연금·고용보험료의 80%를 사장님 몫과 직원 몫 모두 지원합니다. 직원 1명당 최대 36개월이고, 다음 달 고지서에서 빼 주는 방식입니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "예전에 다른 곳에서 4대보험에 가입했던 알바도 두루누리 대상인가요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "지원 신청일 직전 1년 동안 고용보험·국민연금 가입 이력이 없어야 신규 가입자로 지원됩니다. 최근 1년 안에 다른 곳에서 가입했던 직원은 대상이 아닐 수 있으니 공단에 확인하세요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "두루누리 지원은 어디서 신청하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "4대사회보험 정보연계센터(www.4insure.or.kr)에서 사업장 회원으로 신청합니다. 직원 가입 신고 때 지원 신청란에 함께 체크하면 간단합니다. 방문·우편·팩스로 근로복지공단이나 국민연금공단 지사에 낼 수도 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "수습 기간에도 4대보험에 가입해야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 4대보험 법령의 가입 제외 대상에 수습은 없습니다. 가입 조건을 채우면 수습 첫날부터 가입 대상입니다."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge-row"><span class="badge">2026년 요율 기준</span><span class="badge">두루누리 80% 지원</span><span class="badge">2026년 12월 9일 확인</span></div>
+  <h1>편의점 알바 4대보험, 사장님이 꼭 알아야 할 가입 조건과 두루누리 지원</h1>
+  <p class="lead">아르바이트도 4대보험에 가입해야 하는지, 사장님은 한 달에 얼마를 내는지, 두루누리 지원은 어떻게 받는지를 공식 자료로 확인해서 쉽게 정리했습니다.</p>
+</header>
+
+<nav class="toc" aria-label="글 목차">
+  <a href="#summary">한 줄 요약</a>
+  <a href="#condition">가입 조건</a>
+  <a href="#rate">요율·계산 예시</a>
+  <a href="#durunuri">두루누리 지원</a>
+  <a href="#cases">헷갈리는 경우</a>
+  <a href="#faq">자주 묻는 질문</a>
+</nav>
+
+<article class="article">
+
+<section class="calc" id="summary">
+  <h2>알바 4대보험, 한 줄 요약</h2>
+  <div class="explain">
+    <div class="key">
+      <p>한 달에 60시간 이상(대략 주 15시간 이상) 일하기로 한 알바는 4대보험 가입 대상입니다. 산재보험은 하루만 일해도 적용됩니다.</p>
+    </div>
+    <p>4대보험은 <strong>국민연금, 건강보험, 고용보험, 산재보험</strong> 네 가지입니다. 장기요양보험료는 건강보험료와 함께 냅니다.</p>
+    <ul>
+      <li>국민연금·건강보험·고용보험은 <strong>사장님과 직원이 반씩</strong> 냅니다. (고용보험은 사장님이 조금 더 냅니다.)</li>
+      <li>산재보험은 <strong>사장님이 전부</strong> 냅니다.</li>
+      <li>직원 10명 미만 매장이 <strong>새로 가입하는 직원</strong>을 쓰면 <strong>두루누리 지원</strong>으로 국민연금·고용보험료의 80%를 덜 낼 수 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="calc" id="condition">
+  <h2>아르바이트 4대보험 가입 조건</h2>
+  <div class="explain">
+    <p>보험마다 기준이 조금씩 다릅니다. 핵심은 <strong>"한 달 60시간"</strong>입니다.</p>
+    <div class="table-wrap">
+      <table class="multi">
+        <thead><tr><th>보험</th><th>가입 대상 (2026년 기준)</th></tr></thead>
+        <tbody>
+          <tr><td>산재보험</td><td><strong>모든 근로자</strong>. 근무시간·기간과 관계없이 적용</td></tr>
+          <tr><td>고용보험</td><td>월 60시간 이상(주 15시간 이상) 일하는 직원. 60시간 미만이어도 <strong>3개월 이상 계속</strong> 일하면 가입</td></tr>
+          <tr><td>건강보험</td><td>월 60시간 이상 일하는 직원 (1개월 미만 일용직 등은 제외)</td></tr>
+          <tr><td>국민연금</td><td>만 18세 이상 60세 미만이고, 1개월 이상 일하면서 월 60시간 이상 일하는 직원. 60시간 미만이어도 <strong>월 소득 220만원 이상</strong>이면 가입</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3>단시간 근로자 4대보험, 이렇게 보세요</h3>
+    <ul>
+      <li>하루 3시간 × 주 5일(주 15시간)이면 한 달 약 65시간이라 <strong>가입 대상</strong>입니다.</li>
+      <li>하루 4시간 × 주 3일(주 12시간)이면 한 달 약 52시간이라 <strong>산재보험만</strong> 의무입니다. 다만 <strong>3개월 넘게</strong> 계속 일하면 고용보험도 가입해야 합니다.</li>
+      <li>"60시간"은 근로계약서에 정한 일하는 시간(소정근로시간)으로 봅니다.</li>
+    </ul>
+    <h3>나이 기준</h3>
+    <ul>
+      <li><strong>국민연금</strong>은 만 18세 이상 60세 미만이 의무 가입 대상입니다. 만 18세 미만 알바는 따로 기준이 있으니 국민연금공단(국번 없이 1355)에 확인하세요.</li>
+      <li><strong>고용보험</strong>은 만 65세 이후에 새로 고용된 사람에게 실업급여·육아휴직급여 부분을 적용하지 않습니다(고용보험법 제10조). 이때 직원 몫 고용보험료는 없고, 사장님은 고용안정·직업능력개발 보험료(0.25%)만 냅니다.</li>
+    </ul>
+    <p class="small"><strong>2027년 변경 예정</strong>: 고용보험 가입 기준이 근무시간(월 60시간)에서 <strong>소득(월 보수 80만원 이상)</strong>으로 바뀔 예정입니다. 2026년 9월 기준 시행령 개정 절차가 진행 중이라, 확정되면 이 글에 반영하겠습니다. 국민연금·건강보험의 60시간 기준은 바뀌지 않습니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="rate">
+  <h2>2026년 4대보험 요율과 사장님 부담금 계산</h2>
+  <div class="explain">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>보험</th><th>전체</th><th>사장님</th><th>직원</th></tr></thead>
+        <tbody>
+          <tr><td>국민연금</td><td class="num">9.5%</td><td class="num">4.75%</td><td class="num">4.75%</td></tr>
+          <tr><td>건강보험</td><td class="num">7.19%</td><td class="num">3.595%</td><td class="num">3.595%</td></tr>
+          <tr><td>장기요양</td><td class="num">건보료의<br>13.14%</td><td class="num">반</td><td class="num">반</td></tr>
+          <tr><td>고용보험<br>(실업급여)</td><td class="num">1.8%</td><td class="num">0.9%</td><td class="num">0.9%</td></tr>
+          <tr><td>고용안정·<br>능력개발</td><td class="num">0.25%</td><td class="num">0.25%</td><td class="num">없음</td></tr>
+          <tr><td>산재보험</td><td class="num">업종별</td><td class="num">전액</td><td class="num">없음</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>장기요양보험료율은 소득의 0.9448%이고, 건강보험료로 따지면 <strong>13.14%</strong>입니다.</li>
+      <li>고용안정·직업능력개발 0.25%는 <strong>직원 150명 미만</strong> 매장 기준입니다.</li>
+      <li>국민연금은 소득이 월 41만원보다 적으면 41만원, 659만원보다 많으면 659만원으로 계산합니다(2026년 7월~2027년 6월).</li>
+    </ul>
+    <h3>산재보험료율: 편의점은 얼마?</h3>
+    <p>산재보험은 업종마다 요율이 다릅니다. 2026년 <strong>"도소매·음식·숙박업"은 0.8%</strong>이고, 모든 업종에 똑같이 붙는 <strong>출퇴근재해 요율 0.06%</strong>를 더하면 <mark>0.86%</mark>입니다. 매장이 어느 업종으로 분류되는지는 근로복지공단이 정하니 고지서나 공단(국번 없이 1588-0075)에서 확인하세요.</p>
+
+    <h3>계산 예시 1. 월급 100만원 알바</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>항목</th><th>사장님</th><th>직원</th></tr></thead>
+        <tbody>
+          <tr><td>국민연금</td><td class="num">47,500원</td><td class="num">47,500원</td></tr>
+          <tr><td>건강보험</td><td class="num">35,950원</td><td class="num">35,950원</td></tr>
+          <tr><td>장기요양</td><td class="num">4,724원</td><td class="num">4,724원</td></tr>
+          <tr><td>고용보험</td><td class="num">11,500원</td><td class="num">9,000원</td></tr>
+          <tr><td>산재(0.86%)</td><td class="num">8,600원</td><td class="num">없음</td></tr>
+          <tr><td><strong>합계</strong></td><td class="num"><strong>108,274원</strong></td><td class="num"><strong>97,174원</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>계산 예시 2. 주 40시간, 최저임금 월급 2,156,880원</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>항목</th><th>사장님</th><th>직원</th></tr></thead>
+        <tbody>
+          <tr><td>국민연금</td><td class="num">102,452원</td><td class="num">102,452원</td></tr>
+          <tr><td>건강보험</td><td class="num">77,540원</td><td class="num">77,540원</td></tr>
+          <tr><td>장기요양</td><td class="num">10,189원</td><td class="num">10,189원</td></tr>
+          <tr><td>고용보험</td><td class="num">24,804원</td><td class="num">19,412원</td></tr>
+          <tr><td>산재(0.86%)</td><td class="num">18,549원</td><td class="num">없음</td></tr>
+          <tr><td><strong>합계</strong></td><td class="num"><strong>233,534원</strong></td><td class="num"><strong>209,592원</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">위 금액은 요율을 그대로 곱한 값입니다. 실제 고지서는 원 단위 끝자리 처리(예: 국민연금은 소득의 천원 미만을 버림) 때문에 몇십 원 다를 수 있습니다.</p>
+    <div class="btn-row"><a class="btn-link" href="./#monthly">내 매장 알바로 바로 계산하기</a></div>
+  </div>
+</section>
+
+<section class="calc" id="durunuri">
+  <h2>두루누리 사회보험료 지원, 사장님도 받습니다</h2>
+  <div class="explain">
+    <div class="key">
+      <p>작은 매장이 새로 가입하는 직원을 쓰면, 국민연금·고용보험료의 80%를 사장님 몫과 직원 몫 모두 지원합니다.</p>
+    </div>
+    <h3>지원 대상 (세 가지 모두)</h3>
+    <ol>
+      <li>근로자 <strong>10명 미만</strong> 매장</li>
+      <li>직원의 월평균 보수 <strong>270만원 미만</strong></li>
+      <li>지원 신청일 직전 <strong>1년 동안</strong> 고용보험·국민연금 가입 이력이 없는 <strong>신규 가입자</strong></li>
+    </ol>
+    <p>재산세 과세표준 합계가 6억원 이상이거나, 전년도 종합소득이 4,300만원 이상인 직원은 제외됩니다.</p>
+
+    <h3>얼마나 지원받나</h3>
+    <div class="table-wrap">
+      <table class="multi">
+        <thead><tr><th>항목</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>지원율</td><td>국민연금·고용보험료의 <strong>80%</strong> (건강보험·산재보험은 지원 없음)</td></tr>
+          <tr><td>지원 기간</td><td>직원 1명당 최대 <strong>36개월</strong></td></tr>
+          <tr><td>국민연금 월 최대</td><td>사장님·직원 각 87,400원</td></tr>
+          <tr><td>고용보험 월 최대</td><td>사장님 21,160원 · 직원 16,560원</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>월 보수가 <strong>230만원 이상 270만원 미만</strong>이면 지원금은 230만원을 기준으로 계산합니다. 그래서 위의 "월 최대" 금액이 나옵니다.</p>
+
+    <h3>계산 예시: 월급 100만원 신규 알바</h3>
+    <ul>
+      <li>국민연금: 47,500원 × 80% = <strong>각 38,000원</strong> 지원</li>
+      <li>고용보험: 사장님 11,500원 × 80% = <strong>9,200원</strong>, 직원 9,000원 × 80% = <strong>7,200원</strong> 지원</li>
+      <li>사장님 부담 108,274원 → <mark>약 61,074원</mark>으로 줄어듭니다.</li>
+      <li>직원 부담 97,174원 → <strong>약 51,974원</strong>으로 줄어듭니다.</li>
+    </ul>
+
+    <h3>두루누리 신청 방법</h3>
+    <ol>
+      <li><strong>4대사회보험 정보연계센터</strong>(www.4insure.or.kr)에 사업장 회원으로 로그인해 신청합니다.</li>
+      <li>직원 4대보험 가입(취득) 신고를 할 때 <strong>지원 신청란에 함께 체크</strong>하면 간단합니다.</li>
+      <li>인터넷이 어려우면 서류를 작성해 매장 주소지 관할 <strong>근로복지공단</strong> 또는 <strong>국민연금공단</strong> 지사에 방문·우편·팩스로 냅니다.</li>
+    </ol>
+    <ul>
+      <li>지원금은 통장으로 따로 들어오지 않습니다. 그달 보험료를 <strong>모두 내면 다음 달 고지서에서 빼 줍니다.</strong></li>
+      <li>보험료를 밀린 달은 지원되지 않습니다.</li>
+    </ul>
+    <div class="btn-row">
+      <a class="btn-link" href="https://www.4insure.or.kr/pbiz/main/main.do" target="_blank" rel="noopener">4대사회보험 정보연계센터</a>
+      <a class="btn-link ghost" href="./#durunuri">두루누리 반영해서 계산하기</a>
+    </div>
+    <p class="small"><strong>2027년 변경 예정</strong>: 정부의 2027년 예산안에는 국민연금·고용보험 지원율을 80%에서 60%로 낮추고, 저임금 노동자의 산재·건강보험료를 새로 지원하는 내용이 들어 있었습니다(2026년 11월 국회예산정책처 분석 보도). 최종 지원율과 소득 기준은 아직 공식 고시를 확인하지 못했습니다. <strong>2027년 신청 전에는 꼭 근로복지공단(1588-0075)이나 국민연금공단(1355)에 확인하세요.</strong></p>
+  </div>
+</section>
+
+<section class="calc" id="cases">
+  <h2>헷갈리는 경우: 초단시간·수습·입사일·미가입</h2>
+  <div class="explain">
+    <h3>주 15시간 미만 초단시간 알바</h3>
+    <p>월 60시간 미만이면 국민연금·건강보험·고용보험은 원칙적으로 의무가 아닙니다. 하지만 <strong>산재보험은 그대로 적용</strong>되고, <strong>3개월 이상 계속</strong> 일하면 고용보험은 가입해야 합니다.</p>
+
+    <h3>수습 기간</h3>
+    <p>4대보험 법령의 가입 제외 대상에 <strong>"수습"은 없습니다.</strong> 수습 중이어도 위의 가입 조건을 채우면 첫 출근일부터 가입 대상입니다.</p>
+
+    <h3>입사일에 따라 첫 달 건강보험료가 달라요</h3>
+    <p>건강보험료는 <strong>입사한 달의 다음 달부터</strong> 냅니다. 다만 <strong>1일에 입사</strong>하면 그달부터 냅니다(국민건강보험법 제69조). 예를 들어 3월 2일 입사면 3월분 건강보험료는 없고 4월분부터 냅니다.</p>
+
+    <h3>가입 신고는 언제까지</h3>
+    <ul>
+      <li>건강보험: 입사일로부터 <strong>14일 이내</strong></li>
+      <li>국민연금·고용보험: 입사한 달의 <strong>다음 달 15일까지</strong></li>
+    </ul>
+    <p class="small">4대사회보험 정보연계센터에서 한 번에 신고할 수 있습니다. 기한은 세무법인 자료를 참고했으며, 매장 상황에 따라 다를 수 있으니 공단에 확인하세요.</p>
+
+    <h3>가입을 안 하면 생기는 불이익</h3>
+    <ul>
+      <li>나중에 적발되면 <strong>최대 3년 치 보험료</strong>를 한꺼번에 내야 할 수 있습니다. 보험료를 걷을 권리의 시효가 3년이기 때문입니다.</li>
+      <li>이때 <strong>직원 몫까지 사장님 앞으로</strong> 고지됩니다. 직원 몫을 지난 월급에서 한꺼번에 떼면 임금 분쟁이 될 수 있습니다.</li>
+      <li>신고를 하지 않으면 과태료가 나올 수 있습니다. 법에 정한 상한은 건강보험 500만원, 고용·산재보험 300만원, 국민연금 50만원 이하입니다.</li>
+      <li>무엇보다 <strong>알바가 다쳤을 때</strong> 산재 처리 문제가 생길 수 있으니, 산재보험은 꼭 챙기세요.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="calc" id="faq">
+  <h2>알바 4대보험 자주 묻는 질문</h2>
+  <div class="faq">
+    <details><summary>주 15시간 미만 알바도 4대보험에 가입해야 하나요?</summary><p>국민연금·건강보험·고용보험은 월 60시간 미만이면 원칙적으로 의무가 아닙니다. 하지만 산재보험은 근무시간과 관계없이 적용되고, 같은 매장에서 3개월 이상 계속 일하면 고용보험도 가입해야 합니다.</p></details>
+    <details><summary>알바가 4대보험을 빼 달라고 하면 안 해도 되나요?</summary><p>가입 조건을 채운 직원은 법에 따라 당연히 가입하는 대상이라, 직원이 원한다고 빼 주는 규정은 없습니다. 나중에 적발되면 직원 몫까지 사장님 앞으로 최대 3년 치가 고지될 수 있습니다.</p></details>
+    <details><summary>2026년 4대보험 사장님 부담률은 얼마인가요?</summary><p>국민연금 4.75%, 건강보험 3.595%, 장기요양은 건강보험료의 13.14% 중 절반, 고용보험 1.15%(실업급여 0.9% + 고용안정·직업능력개발 0.25%, 150명 미만 기준), 산재보험은 업종별 요율 전액입니다. 도소매·음식·숙박업 산재보험료율은 출퇴근재해 요율을 더해 0.86%입니다.</p></details>
+    <details><summary>두루누리 지원은 사장님도 받나요?</summary><p>네. 국민연금·고용보험료의 80%를 사장님 몫과 직원 몫 모두 지원합니다. 직원 1명당 최대 36개월이고, 다음 달 고지서에서 빼 주는 방식입니다.</p></details>
+    <details><summary>예전에 다른 곳에서 4대보험에 가입했던 알바도 두루누리 대상인가요?</summary><p>지원 신청일 직전 1년 동안 고용보험·국민연금 가입 이력이 없어야 신규 가입자로 지원됩니다. 최근 1년 안에 다른 곳에서 가입했던 직원은 대상이 아닐 수 있으니 공단에 확인하세요.</p></details>
+    <details><summary>두루누리 지원은 어디서 신청하나요?</summary><p>4대사회보험 정보연계센터(www.4insure.or.kr)에서 사업장 회원으로 신청합니다. 직원 가입 신고 때 지원 신청란에 함께 체크하면 간단합니다. 방문·우편·팩스로 근로복지공단이나 국민연금공단 지사에 낼 수도 있습니다.</p></details>
+    <details><summary>수습 기간에도 4대보험에 가입해야 하나요?</summary><p>네. 4대보험 법령의 가입 제외 대상에 수습은 없습니다. 가입 조건을 채우면 수습 첫날부터 가입 대상입니다.</p></details>
+  </div>
+</section>
+
+<section class="calc" id="go">
+  <h2>4대보험 계산기 바로가기</h2>
+  <div class="explain">
+    <p>시급과 근무시간만 넣으면 사장님 몫 4대보험, 직원 실수령액, 두루누리 반영 금액까지 한 번에 계산됩니다. 산재보험료율도 직접 넣을 수 있습니다.</p>
+    <div class="btn-row">
+      <a class="btn-link" href="./#monthly">월 인건비·4대보험 계산기</a>
+      <a class="btn-link ghost" href="./#durunuri">두루누리 지원</a>
+      <a class="btn-link ghost" href="juhyu.html">주휴수당 알아보기</a>
+      <a class="btn-link ghost" href="toejik.html">퇴직금 알아보기</a>
+    </div>
+  </div>
+</section>
+
+</article>
+
+<footer class="notice">
+  <p><strong>참고한 자료</strong></p>
+  <ul>
+    <li><a href="https://www.korea.kr/news/policyNewsView.do?newsId=148957270" target="_blank" rel="noopener">정책브리핑(보건복지부), 2026년 국민연금 보험료율 9.5% (2025.12.29)</a></li>
+    <li><a href="https://www.heraldk.com/article/2026060815500372453" target="_blank" rel="noopener">헤럴드경제, 국민연금 기준소득월액 상한 659만원·하한 41만원, 2026.7~2027.6 (2026.6.8)</a></li>
+    <li><a href="https://www.korea.kr/news/policyNewsView.do?newsId=148971715" target="_blank" rel="noopener">정책브리핑(보건복지부), 건강보험료율 2026·2027년 7.19% (2026.9.11)</a></li>
+    <li><a href="https://www.dailian.co.kr/news/view/1568654" target="_blank" rel="noopener">데일리안, 2026년 장기요양보험료율 0.9448%·건보료 대비 13.14% (2025.11.4)</a></li>
+    <li><a href="https://moel.go.kr/info/astmgmt/employ/employList.do" target="_blank" rel="noopener">고용노동부, 고용보험료율 (실업급여·고용안정·직업능력개발)</a></li>
+    <li><a href="https://www.data.go.kr/data/15068737/fileData.do" target="_blank" rel="noopener">공공데이터포털, 고용노동부 사업종류별 산재보험요율 (2026년, 도소매·음식·숙박업 0.8%, 출퇴근재해 0.06%)</a></li>
+    <li><a href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18810" target="_blank" rel="noopener">고용노동부 보도자료, 2026년 평균 산재보험료율 1.47% 유지 (2025.12.31)</a></li>
+    <li><a href="https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=5056" target="_blank" rel="noopener">택스넷, 일용직·초단시간 근로자 4대보험 가입 판정 기준 (고용보험법 시행령 제3조, 국민연금법 시행령 제2조, 국민건강보험법 시행령 제9조)</a></li>
+    <li><a href="https://www.newsis.com/view/NISX20260522_0003641690" target="_blank" rel="noopener">뉴시스, 고용·산재보험만 가입해주겠다는 회사…문제 없나요? (2026.5.23)</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b5%ad%eb%af%bc%ea%b1%b4%ea%b0%95%eb%b3%b4%ed%97%98%eb%b2%95-%ec%a0%9c69%ec%a1%b0/" target="_blank" rel="noopener">국민건강보험법 제69조(보험료) 조문</a></li>
+    <li><a href="https://www.labor21.kr/2026/09/04.php" target="_blank" rel="noopener">고용노동부 웹진 월간 내일, 소득기반 고용보험 월 보수 80만원 기준 (2026년 9월호)</a></li>
+    <li><a href="https://www.korea.kr/news/customizedNewsView.do?newsId=148943218" target="_blank" rel="noopener">정책브리핑, 두루누리 사회보험료 지원 (신청일 직전 1년 가입 이력 기준, 2025.5.19)</a></li>
+    <li><a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1306621_1118.html" target="_blank" rel="noopener">복지로(고용노동부 제공), 두루누리 사회보험료 지원사업 신청 방법</a></li>
+    <li><a href="https://www.imaeil.com/page/view/2026101600125624703" target="_blank" rel="noopener">매일신문, 2026년 두루누리 지원 기준·230만원 산정 기준·최대 지원액 (2026.10.18)</a></li>
+    <li><a href="https://view.asiae.co.kr/article/2026110910101580914" target="_blank" rel="noopener">아시아경제, 2027년 두루누리 지원율 80%→60% 예산안 (국회예산정책처 분석, 2026.11.9)</a></li>
+    <li><a href="https://www.watax.kr/social-insurance/uninsured-employee-retroactive-premium-penalty" target="_blank" rel="noopener">세무법인청년들, 4대보험 미가입 소급 징수·과태료·신고 기한 (2026.6.12 검토)</a></li>
+  </ul>
+  <p>이 글은 참고용이며 법률·세무 자문이 아닙니다. 실제 가입 여부와 지원 대상은 근로복지공단(1588-0075), 국민연금공단(1355), 국민건강보험공단(1577-1000)에 확인하세요. 마지막 확인일: 2026년 12월 9일.</p>
+</footer>
+  <nav class="site-links" aria-label="사이트 정보">
+    <a href="./">계산기</a>
+    <a href="pop.html">행사 POP 만들기</a>
+    <a href="juhyu.html">주휴수당 알아보기</a>
+    <a href="toejik.html">퇴직금 알아보기</a>
+    <a href="boheom.html">4대보험·두루누리 알아보기</a>
+    <a href="about.html">운영자 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
+  </nav>
+</div>
+</body>
+</html>
