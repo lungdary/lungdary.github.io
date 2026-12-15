@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>편의점 알바 퇴직금, 사장님이 꼭 알아야 할 조건과 계산법 (2026년) | 편의점 인건비 계산기</title>
+<meta name="description" content="알바 퇴직금 조건(1년 이상·주 15시간 이상)과 퇴직금 계산법을 예시로 정리했습니다. 1년 미만 퇴직금, 4명 이하 매장, 수습 기간, 퇴직금 지급 기한 14일, IRP 이전, 중간정산까지 법 조문과 고용노동부 자료로 쉽게 설명합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: 한 열 문서형. 각 계산기는 입력 카드 + 영수증 모양 결과, 아래에 설명 글 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #fffdf7;
+  --fg: #1b2230;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --accent: #1d4ed8;
+  --accent-soft: #e6edfd;
+  --ok: #0f7a4a;
+  --ok-soft: #e3f4ec;
+  --warn: #a45a00;
+  --warn-soft: #fdf1e1;
+  --font-display: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+    --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+    --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+  --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+  --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { color: var(--muted); max-width: 62ch; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 0.8rem; letter-spacing: 0.02em; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+nav.toc {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; gap: 4px; overflow-x: auto; padding-block: 8px;
+}
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; font-size: 0.92rem; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+.field input[type="number"], .field input[type="date"] {
+  width: 100%; font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { flex: 1; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; font-family: var(--font-body); }
+.tool-btn { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.tool-btn:hover, .tool-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; }
+.check input { margin-top: 5px; accent-color: var(--accent); }
+/* 영수증 모양 결과 */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 20px 18px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.receipt .r-title { text-align: center; font-weight: 600; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--muted); }
+.receipt .r-line { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-line span:first-child { font-family: var(--font-body); }
+.receipt .r-line span:last-child { text-align: right; white-space: nowrap; }
+.receipt hr { border: 0; border-top: 1px dashed var(--line); margin: 6px 0; width: 100%; }
+.receipt .r-sub { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; font-size: 0.8rem; color: var(--muted); }
+.receipt .r-sub div { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-sub span:first-child { font-family: var(--font-body); }
+.receipt .r-total { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.15rem; gap: 12px; }
+.receipt .r-total span:first-child { font-family: var(--font-body); }
+.receipt .r-note { font-family: var(--font-body); font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.status { font-family: var(--font-body); font-size: 0.85rem; padding: 6px 10px; border-radius: 6px; line-height: 1.5; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+strong { font-weight: 700; }
+.explain strong, .faq strong { color: var(--fg); }
+mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+.key { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.key p { font-weight: 500; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { opacity: 0.9; outline: 2px solid var(--accent); outline-offset: 2px; }
+.explain { display: flex; flex-direction: column; gap: 12px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { font-weight: 600; font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; border-left: 4px solid var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { font-weight: 500; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details p { margin-top: 8px; color: var(--muted); }
+.faq { display: flex; flex-direction: column; gap: 8px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="design-b">
+/* 디자인 시안 덮어쓰기: 원본 style 뒤에 이 블록 하나만 추가하면 적용됩니다 */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; }
+nav.toc::-webkit-scrollbar { display: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 76px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.field input[type="number"], .field input[type="date"] { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; cursor: pointer; min-height: 34px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.6; cursor: pointer; }
+.check input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.receipt { display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums; min-width: 0; }
+.receipt .r-line, .receipt .r-total { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.receipt .r-line span:last-child, .receipt .r-total span:last-child { margin-left: auto; text-align: right; white-space: nowrap; }
+.receipt .r-line span:first-child, .receipt .r-total span:first-child, .receipt .r-title, .receipt .r-note, .status { font-family: var(--font-body); }
+.receipt hr { border: 0; margin: 6px 0; width: 100%; }
+.status { font-size: 0.85rem; padding: 7px 11px; line-height: 1.5; }
+strong { font-weight: 700; }
+.key { display: flex; flex-direction: column; gap: 6px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 0.95rem; min-height: 44px; }
+.explain { display: flex; flex-direction: column; gap: 14px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+details summary { cursor: pointer; }
+details p { margin-top: 8px; }
+.faq { display: flex; flex-direction: column; }
+.notice { display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* 시안 B · 생기: 파랑 띠 머리글, 노란 가격표 버튼, 진짜 영수증처럼 톱니 모양 결과. 둥글고 밝은 매장 느낌 */
+:root {
+  --bg: #eef4fd; --surface: #ffffff; --paper: #fffef9; --fg: #10213f; --muted: #52607e; --line: #d3dff0;
+  --accent: #1560f0; --accent-soft: #e0ebff; --on-accent: #ffffff;
+  --hero-a: #1560f0; --hero-b: #08a6bd; --on-hero: #ffffff; --on-hero-muted: #dbe8ff;
+  --pop: #ffd43b; --on-pop: #3a2c00; --mark: #ffe580; --key-bg: #fff8d8;
+  --ink: #0f1d36; --on-ink: #d8ff5c; --shadow: 0 1px 2px #10213f12, 0 10px 28px -14px #1560f055; --receipt-shadow: #10213f26;
+  --ok: #08815a; --ok-soft: #dcf4e9; --warn: #bd520a; --warn-soft: #ffecdc;
+  --font-display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans KR", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { padding-block: 0 80px; gap: 44px; }
+header {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-block: calc(env(safe-area-inset-top, 0px) + 44px) 52px;
+  color: var(--on-hero);
+  border-image: linear-gradient(120deg, var(--hero-a) 30%, var(--hero-b)) fill 0 / 0 / 0 100vmax;
+}
+h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 400; line-height: 1.15; color: var(--on-hero); }
+.lead { color: var(--on-hero-muted); font-size: 1.02rem; max-width: 54ch; }
+.badge { background: var(--pop); color: var(--on-pop); font-weight: 700; font-size: 0.82rem; padding: 4px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+nav.toc { background: var(--bg); gap: 8px; padding-block: 10px; margin-top: -30px; }
+nav.toc a { background: var(--surface); color: var(--fg); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; box-shadow: var(--shadow); }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+h2 { font-size: clamp(1.55rem, 5.5vw, 2rem); font-weight: 400; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 10px; height: 1.1em; border-radius: 4px; background: var(--pop); flex: none; }
+h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
+.card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+.field label { font-weight: 700; font-size: 0.92rem; }
+.field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
+.chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 20px 10px repeat-x; }
+.receipt .r-title { text-align: center; font-weight: 700; letter-spacing: 0.14em; font-size: 0.82rem; color: var(--muted); padding-bottom: 10px; margin-bottom: 4px; border-bottom: 2px dashed var(--line); }
+.receipt hr { border-top: 2px dashed var(--line); }
+.receipt .r-total { align-items: baseline; font-weight: 700; }
+.receipt .r-total span:last-child { font-size: 1.5rem; color: var(--accent); }
+.receipt .r-note { font-size: 0.78rem; color: var(--muted); line-height: 1.55; }
+.status { border-radius: 10px; font-weight: 500; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+mark { background: linear-gradient(transparent 50%, var(--mark) 50%); color: inherit; font-weight: 700; padding: 0 2px; }
+.key { background: var(--key-bg); border: 2px dashed var(--pop); border-radius: 16px; padding: 16px 18px; }
+.key p { font-weight: 700; }
+.key ol, .key ul { margin: 0; padding-left: 1.3em; }
+.formula { background: var(--ink); color: var(--on-ink); font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; padding: 14px 18px; border-radius: 14px; }
+.table-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
+table { font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+td.num { font-family: var(--font-mono); }
+.faq { gap: 10px; }
+details { background: var(--surface); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
+details[open] { outline: 2px solid var(--accent); outline-offset: -2px; }
+details summary { font-weight: 700; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+details p { color: var(--muted); }
+.btn-link { padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 2px dashed var(--line); padding-top: 24px; }
+nav.toc { border-bottom: 0; }
+.card, .receipt, .formula, details { border: 0; }
+.tool-btn { border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 5px 12px; min-height: 32px; }
+.tool-btn:hover, .tool-btn:focus-visible { background: var(--accent); color: var(--on-accent); }
+.site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
+.chip:hover, .chip:focus-visible { color: var(--on-pop); }
+</style>
+<style>
+.site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+.site-links a { color: var(--muted); }
+.site-links a:hover, .site-links a:focus-visible { color: var(--accent); }
+</style>
+<link rel="canonical" href="https://lungdary.github.io/storecal/toejik.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="편의점 알바 퇴직금, 사장님이 꼭 알아야 할 조건과 계산법">
+<meta property="og:description" content="1년·주 15시간 조건, 평균임금 계산 예시, 1년 미만·수습·4명 이하 매장, 14일 지급 기한과 IRP 이전까지 정리">
+<meta property="og:url" content="https://lungdary.github.io/storecal/toejik.html">
+<style>
+/* 글 페이지: 어르신도 읽기 쉽게 글자를 키우고 줄 간격을 넓힘 */
+.article { display: flex; flex-direction: column; gap: 48px; font-size: 1.125rem; line-height: 1.85; }
+.article .explain { max-width: 64ch; }
+.article h3 { font-size: 1.2rem; margin-top: 8px; }
+.article table { font-size: 1rem; }
+.article .small { font-size: 0.95rem; color: var(--muted); }
+.article details { font-size: 1.05rem; }
+.article details p { color: var(--fg); }
+header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
+.article .formula { white-space: normal; }
+.article td, .article th { white-space: nowrap; }
+.article table.multi td { white-space: normal; }
+.article table:not(.multi) th:not(:first-child) { text-align: right; }
+@media (max-width: 480px) { .article th, .article td { padding: 10px 8px; } .article table { font-size: 0.95rem; } }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "알바도 퇴직금을 줘야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 같은 매장에서 1년 이상 일했고, 4주 평균 1주 15시간 이상 일하기로 정한 직원이면 알바도 퇴직금 대상입니다(근로자퇴직급여 보장법 제4조 제1항)."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "직원이 4명 이하인 편의점도 퇴직금을 줘야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 4명 이하 사업장도 2010년 12월 1일부터 퇴직금 제도가 적용됐고, 2013년 1월 1일부터는 다른 사업장과 똑같이 100%를 줘야 합니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "11개월 일하고 그만두면 퇴직금이 없나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "법으로 정한 퇴직금은 없습니다. 계속 일한 기간이 1년 이상이어야 합니다. 다만 계약서 등에 따로 주기로 정했다면 그 약속을 따릅니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "정확히 1년을 채웠는지는 어떻게 따지나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "입사한 날부터 1년 뒤 같은 날의 전날까지 일했다면 1년입니다. 예를 들어 2025년 12월 1일 입사해 2026년 11월 30일까지 일했다면 1년을 채운 것입니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "퇴직금은 언제까지 줘야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "퇴직한 날부터 14일 안에 줘야 합니다. 특별한 사정이 있으면 직원과 합의해서 늦출 수 있습니다. 늦게 주면 14일이 지난 다음 날부터 연 20% 지연이자가 붙습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "퇴직금을 일반 통장으로 줘도 되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "원칙은 직원의 IRP(개인형퇴직연금) 계좌로 보내는 것입니다. 다만 퇴직금이 300만 원 이하이거나, 55세 이후 퇴직 등 법에서 정한 경우에는 일반 통장으로 줄 수 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "월급에 퇴직금을 포함해서 줬으면 따로 안 줘도 되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "아닙니다. 대법원은 매달 월급과 함께 퇴직금을 미리 주기로 한 약정을 원칙적으로 무효로 봤습니다(2007다90760). 그만둘 때 퇴직금을 다시 줘야 할 수 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "수습 기간도 1년에 포함되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 수습 기간에도 일했다면 계속 일한 기간에 포함됩니다. 다만 평균임금을 계산할 때는 수습 시작 후 3개월 이내 기간을 뺍니다."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge-row"><span class="badge">근로자퇴직급여 보장법 기준</span><span class="badge">2026년 12월 9일 확인</span></div>
+  <h1>편의점 알바 퇴직금, 사장님이 꼭 알아야 할 조건과 계산법</h1>
+  <p class="lead">알바에게도 퇴직금을 줘야 하는지, 얼마를 언제까지 줘야 하는지 헷갈리는 사장님을 위해 법 조문과 고용노동부 자료를 확인해서 쉽게 정리했습니다.</p>
+</header>
+
+<nav class="toc" aria-label="글 목차">
+  <a href="#what">한 줄 요약</a>
+  <a href="#condition">받는 조건</a>
+  <a href="#calc">계산 방법</a>
+  <a href="#cases">헷갈리는 경우</a>
+  <a href="#deadline">지급 기한</a>
+  <a href="#faq">자주 묻는 질문</a>
+</nav>
+
+<article class="article">
+
+<section class="calc" id="what">
+  <h2>알바 퇴직금, 한 줄 요약</h2>
+  <div class="explain">
+    <div class="key">
+      <p>1년 이상, 1주 15시간 이상 일한 직원이 그만두면 일한 1년마다 30일분 이상의 평균임금을 퇴직금으로 줘야 합니다.</p>
+    </div>
+    <p>근로자퇴직급여 보장법 제8조 제1항은 <strong>"계속근로기간 1년에 대하여 30일분 이상의 평균임금"</strong>을 퇴직금으로 주도록 정하고 있습니다.</p>
+    <p>정규직, 계약직, <strong>아르바이트 구분 없이</strong> 조건을 채우면 줘야 합니다. <strong>직원이 4명 이하인 작은 매장도</strong> 마찬가지입니다.</p>
+    <p>쉽게 말해 <strong>1년 일한 직원에게는 대략 한 달 치 임금</strong>이 퇴직금이 됩니다. 정확한 금액은 아래 계산법으로 구합니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="condition">
+  <h2>알바 퇴직금 받는 조건 두 가지</h2>
+  <div class="explain">
+    <p>아래 <strong>두 가지를 모두</strong> 채우면 퇴직금을 줘야 합니다(근로자퇴직급여 보장법 제4조 제1항).</p>
+    <h3>조건 1. 같은 매장에서 1년 이상 계속 일하기</h3>
+    <ul>
+      <li>입사한 날부터 <strong>1년 뒤 같은 날의 전날까지</strong> 일했다면 1년입니다.</li>
+      <li>예: 2025년 12월 1일 입사, 2026년 11월 30일까지 근무 → <strong>딱 1년이라 대상입니다.</strong></li>
+      <li><strong>수습 기간도</strong> 일한 기간에 들어갑니다. 수습이 끝나고 공백 없이 계속 일했다면 합쳐서 계산합니다.</li>
+      <li>계약을 끊김 없이 다시 맺으며 일했다면(계약 갱신) 그 기간도 <strong>모두 합칩니다.</strong></li>
+    </ul>
+    <h3>조건 2. 4주 평균 1주 15시간 이상 일하기로 정한 직원</h3>
+    <ul>
+      <li>근로계약서에 정한 일하는 시간(소정근로시간)이 <strong>4주 평균 1주 15시간 이상</strong>이어야 합니다.</li>
+      <li>하루 3시간씩 주 5일이면 딱 15시간이라 <strong>대상입니다.</strong></li>
+      <li>주 15시간 이상인 기간과 미만인 기간이 섞여 있다면, <strong>15시간 미만인 기간은 빼고</strong> 일한 기간을 셉니다(고용노동부 질의회시집).</li>
+    </ul>
+    <h3>직원 4명 이하 매장도 줘야 하나요?</h3>
+    <p><strong>네, 줘야 합니다.</strong> 상시 4명 이하 사업장도 <strong>2010년 12월 1일부터</strong> 퇴직금 제도가 적용됐습니다. 2012년 말까지는 절반(50%)만 주면 됐지만, <strong>2013년 1월 1일부터는 다른 사업장과 똑같이 100%</strong>입니다(법 부칙 제8조).</p>
+  </div>
+</section>
+
+<section class="calc" id="calc">
+  <h2>퇴직금 계산 방법과 예시</h2>
+  <div class="explain">
+    <div class="formula">퇴직금 = 1일 평균임금 × 30일 × (일한 날수 ÷ 365)</div>
+    <div class="formula">1일 평균임금 = 퇴직 전 3개월 동안 준 임금 총액 ÷ 그 3개월의 달력 날수</div>
+    <ul>
+      <li>3개월 임금 총액에는 기본급, 주휴수당, 야간수당 등 <strong>세금 떼기 전 금액</strong>을 모두 넣습니다.</li>
+      <li>날수는 실제 출근한 날이 아니라 <strong>달력상 날짜 수(89~92일)</strong>로 나눕니다.</li>
+      <li>상여금을 정기적으로 줬다면, 퇴직 전 <strong>1년 동안 준 상여금의 12분의 3</strong>을 3개월 임금에 더합니다.</li>
+      <li>퇴직 전 3개월 안에 <strong>수습 시작 후 3개월 이내 기간</strong>이 있다면, 그 기간과 그때 준 임금은 평균임금 계산에서 뺍니다(근로기준법 시행령 제2조).</li>
+    </ul>
+
+    <h3>예시: 주 30시간 알바가 딱 1년 일하고 그만둔 경우</h3>
+    <p>하루 6시간 × 주 5일, 시급 10,320원(2026년 최저시급), 매달 같은 월급 <strong>1,614,343원</strong>(주휴수당 포함)을 받았다고 가정합니다. 2025년 12월 1일 입사, 2026년 11월 30일까지 일했습니다.</p>
+    <div class="table-wrap">
+      <table class="multi">
+        <thead><tr><th>항목</th><th>계산</th></tr></thead>
+        <tbody>
+          <tr><td>퇴직 전 3개월</td><td>2026.9.1 ~ 11.30, <strong>91일</strong></td></tr>
+          <tr><td>3개월 임금 총액</td><td>1,614,343원 × 3 = <strong>4,843,029원</strong></td></tr>
+          <tr><td>1일 평균임금</td><td>4,843,029원 ÷ 91일 ≈ <strong>53,220원</strong></td></tr>
+          <tr><td>퇴직금</td><td>53,220원 × 30일 × (365 ÷ 365) ≈ <mark>1,596,603원</mark></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>같은 조건으로 <strong>2년(730일)</strong> 일했다면 약 <strong>3,193,206원</strong>입니다. 실제로는 퇴직 전 3개월에 실제로 준 임금으로 계산해야 합니다.</p>
+
+    <h3>주의: 통상임금과 비교하는 문제 (해석이 갈립니다)</h3>
+    <p>근로기준법 제2조 제2항은 <strong>"평균임금이 통상임금보다 적으면 통상임금을 평균임금으로 한다"</strong>고 정하고 있습니다. 그런데 이 비교 방법을 두고 <strong>정부와 법원의 판단이 다릅니다.</strong></p>
+    <ul>
+      <li><strong>고용노동부</strong>(근로기준정책과-579, 2023.2.22): 1일 평균임금과 <strong>1일 통상임금</strong>을 바로 비교해서 큰 쪽을 씁니다. 위 예시라면 1일 통상임금은 시급 × 하루 6시간 = 61,920원으로 평균임금(53,220원)보다 많아서, 퇴직금이 61,920원 × 30일 = <strong>1,857,600원</strong>이 됩니다.</li>
+      <li><strong>일부 지방법원</strong>(전주지법 2024.7.15, 대구지법 2025.8.21 판결): 평균임금이 생활 임금을 제대로 반영한다면 <strong>평균임금으로 계산</strong>해야 한다고 봤습니다.</li>
+    </ul>
+    <p>2026년 12월 9일까지 확인한 자료에서는 이 문제에 대한 <strong>대법원 판결을 찾지 못했습니다.</strong> 그래서 어느 쪽이 맞다고 단정할 수 없습니다. 금액 차이가 생길 수 있으니 <strong>두 방식으로 모두 계산해 보고</strong>, 고용노동부 상담센터(국번 없이 1350)에 확인하는 것이 안전합니다.</p>
+    <p>아래 계산기에서는 두 방식의 금액을 나란히 확인할 수 있습니다.</p>
+    <div class="btn-row"><a class="btn-link" href="./#severance">내 직원 퇴직금 바로 계산하기</a></div>
+  </div>
+</section>
+
+<section class="calc" id="cases">
+  <h2>헷갈리는 경우: 1년 미만, 수습, 단기 알바, 월급에 포함</h2>
+  <div class="explain">
+    <h3>1년 미만 퇴직금</h3>
+    <p>계속 일한 기간이 <strong>1년이 안 되면 법으로 정한 퇴직금은 없습니다.</strong> 하루만 모자라도 마찬가지입니다. 다만 근로계약서나 매장 규칙에 따로 주기로 정했다면 그 약속을 따릅니다.</p>
+
+    <h3>수습 기간이 있었던 직원</h3>
+    <p>수습 기간도 <strong>일한 기간(1년 계산)에 포함</strong>됩니다. 반면 <strong>평균임금 계산</strong>에서는 수습 시작 후 3개월 이내 기간을 뺍니다. 두 가지를 헷갈리지 마세요.</p>
+
+    <h3>방학마다 쉬었다가 다시 온 단기 알바</h3>
+    <p>계약 사이에 공백이 있어도, 그 공백이 짧고 방학·계절처럼 일의 성격 때문에 생긴 것이라면 <strong>계속 일한 것으로 인정될 수 있습니다</strong>(대법원 2006.12.7. 선고 2004다29736 판결). 공백이 길거나 사정이 다르면 판단이 달라질 수 있어 1350에 확인하세요.</p>
+
+    <h3>월급에 퇴직금을 나눠서 미리 줬다면</h3>
+    <p>"월급에 퇴직금 포함"처럼 매달 조금씩 미리 주기로 한 약정은 <strong>원칙적으로 무효</strong>입니다(대법원 2010.5.20. 선고 2007다90760 전원합의체 판결). 그래서 직원이 그만둘 때 <strong>퇴직금을 다시 줘야 할 수 있습니다.</strong></p>
+    <p>이미 준 돈은 돌려 달라고 할 수 있지만, 퇴직금에서 바로 빼는 것(상계)은 <strong>퇴직금의 절반을 넘는 부분까지만</strong> 허용됩니다.</p>
+
+    <h3>퇴직금 중간정산</h3>
+    <p>퇴직 전에 미리 정산해 주는 중간정산은 <strong>법에서 정한 사유가 있을 때만</strong> 할 수 있습니다(법 제8조 제2항, 시행령 제3조). 직원이 요구하고 사유에 해당하면 사장님이 정산해 줄 수 있습니다. 주요 사유는 다음과 같습니다.</p>
+    <ul>
+      <li>집이 없는 직원이 본인 이름으로 집을 사는 경우</li>
+      <li>집이 없는 직원이 살 집의 전세금·보증금을 내는 경우(한 직장에서 1번)</li>
+      <li>본인·배우자·부양가족이 6개월 이상 치료를 받아, 의료비가 연간 임금의 12.5%를 넘는 경우</li>
+      <li>최근 5년 안에 파산 선고나 개인회생 결정을 받은 경우</li>
+      <li>합의로 근로시간을 하루 1시간 또는 주 5시간 이상 줄여 3개월 이상 일하기로 한 경우</li>
+      <li>그 밖에 임금피크제, 법 개정에 따른 근로시간 단축, 고용노동부가 고시한 재난 피해</li>
+    </ul>
+    <p>중간정산을 하면 그 뒤의 퇴직금은 <strong>정산한 날부터 다시 계산</strong>합니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="deadline">
+  <h2>퇴직금 지급 기한과 주는 방법</h2>
+  <div class="explain">
+    <div class="key">
+      <p>퇴직금은 직원이 퇴직한 날부터 14일 안에 줘야 합니다.</p>
+    </div>
+    <ul>
+      <li>특별한 사정이 있으면 <strong>직원과 합의해서</strong> 지급 날짜를 늦출 수 있습니다(법 제9조 제1항). 합의는 나중에 다툼이 없도록 <strong>글로 남겨 두는 것</strong>이 좋습니다.</li>
+    </ul>
+
+    <h3>원칙은 직원의 IRP 계좌로 이체</h3>
+    <p>퇴직금은 원칙적으로 직원이 정한 <strong>개인형퇴직연금(IRP) 계좌</strong>로 보내야 합니다(법 제9조 제2항). 직원이 계좌를 알려 주지 않으면 직원 이름의 IRP 계좌로 보냅니다.</p>
+    <p>다만 아래 경우에는 <strong>일반 통장으로 줘도 됩니다</strong>(시행령 제3조의2).</p>
+    <ul>
+      <li>퇴직금이 <strong>300만 원 이하</strong>인 경우(고용노동부 고시)</li>
+      <li>55세 이후에 퇴직한 경우</li>
+      <li>직원이 사망한 경우</li>
+      <li>취업이 가능한 체류 자격으로 일한 외국인이 퇴직 후 출국한 경우</li>
+      <li>다른 법령에 따라 퇴직금 일부를 공제해야 하는 경우(남은 금액은 IRP로)</li>
+    </ul>
+    <p>위 예시(약 160만 원)처럼 1~2년 일한 알바는 퇴직금이 300만 원 이하인 경우가 많습니다.</p>
+
+    <h3>늦게 주면 생기는 일</h3>
+    <div class="table-wrap">
+      <table class="multi">
+        <thead><tr><th>구분</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td>지연이자</td><td>14일이 지난 다음 날부터 <strong>연 20%</strong> 이자(근로기준법 제37조, 시행령 제17조). 4명 이하 매장에도 적용됩니다.</td></tr>
+          <tr><td>형사 처벌</td><td><strong>5년 이하 징역 또는 5천만 원 이하 벌금</strong>(법 제43조, 2026년 9월 18일부터). 그 전에는 3년 이하·3천만 원 이하였습니다. 직원이 처벌을 원하지 않는다고 밝히면 재판에 넘기지 않습니다(명단이 공개된 체불 사업주는 예외).</td></tr>
+          <tr><td>청구 기간</td><td>직원은 퇴직금을 <strong>3년 동안</strong> 청구할 수 있습니다(법 제10조).</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">이 글의 금액은 모두 세금을 빼기 전 금액입니다. 퇴직금에 붙는 퇴직소득세는 이 글에서 다루지 않았습니다. 세금은 세무서나 세무사에게 확인하세요.</p>
+  </div>
+</section>
+
+<section class="calc" id="faq">
+  <h2>퇴직금 자주 묻는 질문</h2>
+  <div class="faq">
+    <details><summary>알바도 퇴직금을 줘야 하나요?</summary><p>네. 같은 매장에서 1년 이상 일했고, 4주 평균 1주 15시간 이상 일하기로 정한 직원이면 알바도 퇴직금 대상입니다(근로자퇴직급여 보장법 제4조 제1항).</p></details>
+    <details><summary>직원이 4명 이하인 편의점도 퇴직금을 줘야 하나요?</summary><p>네. 4명 이하 사업장도 2010년 12월 1일부터 퇴직금 제도가 적용됐고, 2013년 1월 1일부터는 다른 사업장과 똑같이 100%를 줘야 합니다.</p></details>
+    <details><summary>11개월 일하고 그만두면 퇴직금이 없나요?</summary><p>법으로 정한 퇴직금은 없습니다. 계속 일한 기간이 1년 이상이어야 합니다. 다만 계약서 등에 따로 주기로 정했다면 그 약속을 따릅니다.</p></details>
+    <details><summary>정확히 1년을 채웠는지는 어떻게 따지나요?</summary><p>입사한 날부터 1년 뒤 같은 날의 전날까지 일했다면 1년입니다. 예를 들어 2025년 12월 1일 입사해 2026년 11월 30일까지 일했다면 1년을 채운 것입니다.</p></details>
+    <details><summary>퇴직금은 언제까지 줘야 하나요?</summary><p>퇴직한 날부터 14일 안에 줘야 합니다. 특별한 사정이 있으면 직원과 합의해서 늦출 수 있습니다. 늦게 주면 14일이 지난 다음 날부터 연 20% 지연이자가 붙습니다.</p></details>
+    <details><summary>퇴직금을 일반 통장으로 줘도 되나요?</summary><p>원칙은 직원의 IRP(개인형퇴직연금) 계좌로 보내는 것입니다. 다만 퇴직금이 300만 원 이하이거나, 55세 이후 퇴직 등 법에서 정한 경우에는 일반 통장으로 줄 수 있습니다.</p></details>
+    <details><summary>월급에 퇴직금을 포함해서 줬으면 따로 안 줘도 되나요?</summary><p>아닙니다. 대법원은 매달 월급과 함께 퇴직금을 미리 주기로 한 약정을 원칙적으로 무효로 봤습니다(2007다90760). 그만둘 때 퇴직금을 다시 줘야 할 수 있습니다.</p></details>
+    <details><summary>수습 기간도 1년에 포함되나요?</summary><p>네. 수습 기간에도 일했다면 계속 일한 기간에 포함됩니다. 다만 평균임금을 계산할 때는 수습 시작 후 3개월 이내 기간을 뺍니다.</p></details>
+  </div>
+</section>
+
+<section class="calc" id="go">
+  <h2>퇴직금 계산기 바로가기</h2>
+  <div class="explain">
+    <p>입사일, 마지막 근무일, 퇴직 전 3개월 임금, 시급과 하루 근무시간을 넣으면 퇴직금이 바로 계산됩니다. <strong>평균임금으로 계산한 금액과 통상임금으로 계산한 금액을 함께</strong> 보여 드리고, 예상 퇴직금은 큰 쪽(고용노동부 방식)으로 표시합니다.</p>
+    <div class="btn-row">
+      <a class="btn-link" href="./#severance">퇴직금 계산기</a>
+      <a class="btn-link ghost" href="./#monthly">월 인건비 계산기</a>
+      <a class="btn-link ghost" href="juhyu.html">주휴수당 알아보기</a>
+    </div>
+  </div>
+</section>
+
+</article>
+
+<footer class="notice">
+  <p><strong>참고한 자료</strong></p>
+  <ul>
+    <li><a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EC%9E%90%ED%87%B4%EC%A7%81%EA%B8%89%EC%97%AC%EB%B3%B4%EC%9E%A5%EB%B2%95" target="_blank" rel="noopener">국가법령정보센터, 근로자퇴직급여 보장법 원문 (제4조, 제8조, 제10조)</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ec%9e%90%ed%87%b4%ec%a7%81%ea%b8%89%ec%97%ac-%eb%b3%b4%ec%9e%a5%eb%b2%95-%ec%a0%9c9%ec%a1%b0/" target="_blank" rel="noopener">근로자퇴직급여 보장법 제9조(퇴직금의 지급 등) 조문</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ec%9e%90%ed%87%b4%ec%a7%81%ea%b8%89%ec%97%ac-%eb%b3%b4%ec%9e%a5%eb%b2%95-%ec%a0%9c43%ec%a1%b0/" target="_blank" rel="noopener">근로자퇴직급여 보장법 제43조(벌칙, 2026.3.17 개정·2026.9.18 시행)</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ec%9e%90%ed%87%b4%ec%a7%81%ea%b8%89%ec%97%ac-%eb%b3%b4%ec%9e%a5%eb%b2%95-%eb%b6%80%ec%b9%99-%ec%a0%9c8%ec%a1%b02011725/" target="_blank" rel="noopener">근로자퇴직급여 보장법 부칙 제8조(상시 4명 이하 사업장 적용)</a></li>
+    <li><a href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=1352" target="_blank" rel="noopener">고용노동부 보도자료, 4인 이하 사업장 퇴직급여제도 적용 (2010.11.30)</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ec%9e%90%ed%87%b4%ec%a7%81%ea%b8%89%ec%97%ac-%eb%b3%b4%ec%9e%a5%eb%b2%95-%ec%8b%9c%ed%96%89%eb%a0%b9-%ec%a0%9c3%ec%a1%b0/" target="_blank" rel="noopener">근로자퇴직급여 보장법 시행령 제3조(퇴직금 중간정산 사유)</a></li>
+    <li><a href="https://lawplayer.com/kr/article/010035/000302" target="_blank" rel="noopener">근로자퇴직급여 보장법 시행령 제3조의2(IRP 이전 예외 사유)</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b3%a0%ec%9a%a9%eb%85%b8%eb%8f%99%eb%b6%80%ea%b3%a0%ec%8b%9c-%ec%a0%9c2026-65%ed%98%b8/" target="_blank" rel="noopener">고용노동부 고시 제2026-65호, IRP 이전 예외 금액 300만 원 (2026.9.1 시행)</a></li>
+    <li><a href="https://www.moel.go.kr/faq/faqView.do?seqRepeat=89" target="_blank" rel="noopener">고용노동부 FAQ, 퇴직금 및 평균임금 산정공식</a></li>
+    <li><a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/999/3-1-2-3/parsed/content.view.html" target="_blank" rel="noopener">찾기쉬운 생활법령정보, 계속근로기간의 산정 (수습·계약 갱신·주 15시간 미만 기간)</a></li>
+    <li><a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/1694/1-2-1-1/parsed/content.view.html" target="_blank" rel="noopener">찾기쉬운 생활법령정보, 평균임금 (상여금 반영·산정 제외 기간)</a></li>
+    <li><a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/999/3-2-1-8/parsed/content.view.html" target="_blank" rel="noopener">찾기쉬운 생활법령정보, 퇴직금 지급방법</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ea%b8%b0%ec%a4%80%eb%b2%95-%ec%a0%9c37%ec%a1%b0/" target="_blank" rel="noopener">근로기준법 제37조(미지급 임금에 대한 지연이자) 조문</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ea%b8%b0%ec%a4%80%eb%b2%95-%ec%8b%9c%ed%96%89%eb%a0%b9-%eb%b3%84%ed%91%9c1-%ea%b7%bc%eb%a1%9c%ea%b3%84%ec%95%bd-%ec%a0%81%ec%9a%a9%eb%b2%94%ec%9c%84/" target="_blank" rel="noopener">근로기준법 시행령 별표1(상시 4명 이하 사업장 적용 조항: 제35조~제42조)</a></li>
+    <li><a href="https://korea.legal/wiki/2007%eb%8b%a490760/" target="_blank" rel="noopener">대법원 2010.5.20. 선고 2007다90760 전원합의체 판결(퇴직금 분할 약정 무효)</a></li>
+    <li><a href="https://www.hankyung.com/article/202512153893i" target="_blank" rel="noopener">한국경제, 평균임금 vs 통상임금… 퇴직금 산정기준, 정부 따로 법원 따로 (2025.12.16)</a></li>
+    <li><a href="https://www.labortoday.co.kr/news/articleView.html?idxno=232933" target="_blank" rel="noopener">매일노동뉴스, 통상임금이 더 높을 때 퇴직금은 어떻게 계산될까 (2026.2.27)</a></li>
+  </ul>
+  <p>이 글은 참고용이며 법률 자문이 아닙니다. 실제 사례는 고용노동부 상담센터(국번 없이 1350)나 노무사에게 확인하세요. 마지막 확인일: 2026년 12월 9일.</p>
+</footer>
+  <nav class="site-links" aria-label="사이트 정보">
+    <a href="./">계산기</a>
+    <a href="pop.html">행사 POP 만들기</a>
+    <a href="juhyu.html">주휴수당 알아보기</a>
+    <a href="toejik.html">퇴직금 알아보기</a>
+    <a href="about.html">운영자 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
+  </nav>
+</div>
+</body>
+</html>

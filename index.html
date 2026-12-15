@@ -502,9 +502,17 @@ nav.toc { border-bottom: 0; }
           </div>
         </div>
         <div class="field">
-          <label for="s-ord-in">1일 통상임금 (원, 선택)</label>
-          <input type="number" id="s-ord-in" value="" min="0" step="10" placeholder="알면 입력하세요" inputmode="numeric">
-          <span class="hint">평균임금이 통상임금보다 낮으면 통상임금으로 계산합니다. 값을 모르면 비워 두세요.</span>
+        <div class="row2">
+          <div class="field">
+            <label for="s-wage">시급 (원)</label>
+            <input type="number" id="s-wage" value="10320" min="0" step="10" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="s-dh">하루 일하기로 정한 시간</label>
+            <input type="number" id="s-dh" value="6" min="0" max="8" step="0.5" inputmode="decimal">
+          </div>
+        </div>
+        <span class="hint">1일 통상임금(시급 × 하루 시간)을 구할 때 씁니다. 날마다 시간이 다르면 1주 시간 ÷ 5를 넣으세요. 하루 8시간을 넘으면 8시간으로 계산합니다.</span>
         </div>
         <label class="check"><input type="checkbox" id="s-15" checked> 4주 평균으로 주 15시간 이상 일했어요</label>
       </form>
@@ -516,10 +524,11 @@ nav.toc { border-bottom: 0; }
         <div class="r-line"><span>평균임금 산정 기간</span><span id="s-period">-</span></div>
         <div class="r-line"><span>1일 평균임금</span><span id="s-avg">-</span></div>
         <div class="r-line"><span>1일 통상임금</span><span id="s-ord">-</span></div>
-        <div class="r-line"><span>적용 1일 임금</span><span id="s-applied">-</span></div>
+        <div class="r-line"><span>평균임금으로 계산</span><span id="s-by-avg">-</span></div>
+        <div class="r-line"><span>통상임금으로 계산</span><span id="s-by-ord">-</span></div>
         <hr>
         <div class="r-total"><span>예상 퇴직금</span><span id="s-total">-</span></div>
-        <div class="r-note">세전 금액입니다. 퇴직소득세는 빼지 않았습니다.</div>
+        <div class="r-note">세전 금액입니다. 퇴직소득세는 빼지 않았습니다. 예상 퇴직금은 두 값 중 큰 쪽(고용노동부 방식)입니다. 평균임금이 통상임금보다 적을 때 일부 법원은 평균임금으로 계산해야 한다고 봐서 판단이 갈립니다.</div>
       </div>
     </div>
     <div class="explain">
@@ -529,9 +538,11 @@ nav.toc { border-bottom: 0; }
       <div class="formula">1일 평균임금 = (퇴직 전 3개월 임금 + 연간 상여금 × 3/12 + 연차수당 × 3/12) ÷ 그 3개월의 달력 일수</div>
       <ul>
         <li>3개월 일수는 실제 출근한 날이 아니라 <strong>달력상 날짜 수(89~92일)</strong>로 나눕니다.</li>
-        <li>계산한 평균임금이 통상임금보다 적으면 <strong>통상임금을 평균임금으로</strong> 씁니다. 1일 통상임금을 입력하면 두 값을 비교해 큰 쪽으로 계산합니다.</li>
+        <li>계산한 평균임금이 통상임금보다 적으면 <strong>통상임금을 평균임금으로</strong> 씁니다(근로기준법 제2조 제2항). 계산기는 1일 평균임금과 1일 통상임금(시급 × 하루 시간)을 비교해 <strong>큰 쪽</strong>으로 계산합니다. 고용노동부 해석(근로기준정책과-579, 2023.2.22) 방식입니다. 일부 법원은 다르게 봐서 두 금액을 함께 보여 드립니다.</li>
+        <li>1년이 됐는지는 <strong>입사일부터 1년 뒤 같은 날의 전날까지</strong> 일했는지로 봅니다. 2월 29일이 낀 해도 날짜 기준으로 정확히 판단합니다.</li>
         <li>퇴직금은 퇴직한 날부터 <mark>14일 안에</mark> 지급해야 합니다.</li>
       </ul>
+      <p>1년 미만·수습·4명 이하 매장, 지급 기한과 IRP 이전, 통상임금 비교 문제는 <a href="toejik.html">퇴직금 조건과 계산법 자세히 보기</a>에 정리했습니다.</p>
     </div>
   </section>
 
@@ -632,6 +643,7 @@ nav.toc { border-bottom: 0; }
     <a href="./">계산기</a>
     <a href="pop.html">행사 POP 만들기</a>
     <a href="juhyu.html">주휴수당 알아보기</a>
+    <a href="toejik.html">퇴직금 알아보기</a>
     <a href="about.html">운영자 소개</a>
     <a href="privacy.html">개인정보처리방침</a>
     <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
@@ -764,23 +776,28 @@ nav.toc { border-bottom: 0; }
 
   function calcSev() {
     var start = parseDate(document.getElementById('s-start').value), last = parseDate(document.getElementById('s-last').value);
-    if (!start || !last || last < start) { status('s-status', false, '입사일과 마지막 근무일을 확인해 주세요.'); ['s-days','s-period','s-avg','s-ord','s-applied','s-total'].forEach(function (i) { set(i, '-'); }); return; }
+    if (!start || !last || last < start) { status('s-status', false, '입사일과 마지막 근무일을 확인해 주세요.'); ['s-days','s-period','s-avg','s-ord','s-by-avg','s-by-ord','s-total'].forEach(function (i) { set(i, '-'); }); return; }
     var retire = new Date(last.getTime() + DAY);
     var tenure = Math.round((retire - start) / DAY);
     var p = threeMonthDays(retire);
     var total3 = num('s-3m') + num('s-bonus') * 3 / 12 + num('s-leave') * 3 / 12;
     var avg = p.days > 0 ? total3 / p.days : 0;
-    var ord = num('s-ord-in');
+    // 1일 통상임금 = 시급 × 1일 소정근로시간(최대 8시간)
+    var ord = num('s-wage') * Math.min(Math.max(num('s-dh'), 0), 8);
     var applied = Math.max(avg, ord);
-    var eligible = tenure >= 365 && document.getElementById('s-15').checked;
-    if (tenure < 365) status('s-status', false, '재직 기간이 1년 미만이라 퇴직금 대상이 아니에요.');
+    // 1년: 입사일의 1년 뒤 같은 날(퇴직일 = 마지막 근무일 다음 날)이 되면 채운 것
+    var anniv = new Date(Date.UTC(start.getUTCFullYear() + 1, start.getUTCMonth(), start.getUTCDate()));
+    var oneYear = retire >= anniv;
+    var eligible = oneYear && document.getElementById('s-15').checked;
+    if (!oneYear) status('s-status', false, '재직 기간이 1년 미만이라 퇴직금 대상이 아니에요.');
     else if (!document.getElementById('s-15').checked) status('s-status', false, '주 15시간 미만 근무자는 퇴직금 대상이 아니에요.');
     else status('s-status', true, '퇴직금 지급 대상이에요.');
     set('s-days', tenure.toLocaleString('ko-KR') + '일');
     set('s-period', fmt(p.from) + '~' + fmt(last) + ' (' + p.days + '일)');
     set('s-avg', won(avg));
     set('s-ord', ord > 0 ? won(ord) : '미입력');
-    set('s-applied', won(applied) + (ord > avg ? ' (통상임금)' : ''));
+    set('s-by-avg', eligible ? won(avg * 30 * tenure / 365) : '0원');
+    set('s-by-ord', eligible ? (ord > 0 ? won(ord * 30 * tenure / 365) : '미입력') : '0원');
     set('s-total', eligible ? won(applied * 30 * tenure / 365) : '0원');
   }
 
@@ -807,7 +824,9 @@ nav.toc { border-bottom: 0; }
   document.getElementById('s-fill').addEventListener('click', fill3);
   document.getElementById('s-from-m').addEventListener('click', function () {
     var g = parseInt((document.getElementById('m-gross').textContent || '').replace(/[^0-9]/g, ''), 10);
-    if (g > 0) { document.getElementById('s-mon').value = g; fill3(); }
+    document.getElementById('s-wage').value = document.getElementById('m-wage').value;
+    document.getElementById('s-dh').value = document.getElementById('m-daily').value;
+    if (g > 0) { document.getElementById('s-mon').value = g; fill3(); } else all();
   });
 
   // 결과 복사
