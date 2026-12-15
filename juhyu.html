@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>편의점 알바 주휴수당, 사장님이 꼭 알아야 할 조건과 계산법 (2026년) | 편의점 인건비 계산기</title>
+<meta name="description" content="편의점 알바 주휴수당 지급 조건(주 15시간 이상·개근)과 계산법을 2026년 최저임금 10,320원 기준 표로 정리했습니다. 결근·지각·연차·퇴사한 주, 5인 미만 매장, 월급제 포함 여부까지 쉽게 설명합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: 한 열 문서형. 각 계산기는 입력 카드 + 영수증 모양 결과, 아래에 설명 글 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #fffdf7;
+  --fg: #1b2230;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --accent: #1d4ed8;
+  --accent-soft: #e6edfd;
+  --ok: #0f7a4a;
+  --ok-soft: #e3f4ec;
+  --warn: #a45a00;
+  --warn-soft: #fdf1e1;
+  --font-display: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+    --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+    --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+  --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+  --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { color: var(--muted); max-width: 62ch; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 0.8rem; letter-spacing: 0.02em; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+nav.toc {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; gap: 4px; overflow-x: auto; padding-block: 8px;
+}
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; font-size: 0.92rem; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+.field input[type="number"], .field input[type="date"] {
+  width: 100%; font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { flex: 1; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; font-family: var(--font-body); }
+.tool-btn { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.tool-btn:hover, .tool-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; }
+.check input { margin-top: 5px; accent-color: var(--accent); }
+/* 영수증 모양 결과 */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 20px 18px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.receipt .r-title { text-align: center; font-weight: 600; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--muted); }
+.receipt .r-line { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-line span:first-child { font-family: var(--font-body); }
+.receipt .r-line span:last-child { text-align: right; white-space: nowrap; }
+.receipt hr { border: 0; border-top: 1px dashed var(--line); margin: 6px 0; width: 100%; }
+.receipt .r-sub { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; font-size: 0.8rem; color: var(--muted); }
+.receipt .r-sub div { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-sub span:first-child { font-family: var(--font-body); }
+.receipt .r-total { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.15rem; gap: 12px; }
+.receipt .r-total span:first-child { font-family: var(--font-body); }
+.receipt .r-note { font-family: var(--font-body); font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.status { font-family: var(--font-body); font-size: 0.85rem; padding: 6px 10px; border-radius: 6px; line-height: 1.5; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+strong { font-weight: 700; }
+.explain strong, .faq strong { color: var(--fg); }
+mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+.key { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.key p { font-weight: 500; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { opacity: 0.9; outline: 2px solid var(--accent); outline-offset: 2px; }
+.explain { display: flex; flex-direction: column; gap: 12px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { font-weight: 600; font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; border-left: 4px solid var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { font-weight: 500; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details p { margin-top: 8px; color: var(--muted); }
+.faq { display: flex; flex-direction: column; gap: 8px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="design-b">
+/* 디자인 시안 덮어쓰기: 원본 style 뒤에 이 블록 하나만 추가하면 적용됩니다 */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; }
+nav.toc::-webkit-scrollbar { display: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 76px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.field input[type="number"], .field input[type="date"] { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; cursor: pointer; min-height: 34px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.6; cursor: pointer; }
+.check input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.receipt { display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums; min-width: 0; }
+.receipt .r-line, .receipt .r-total { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.receipt .r-line span:last-child, .receipt .r-total span:last-child { margin-left: auto; text-align: right; white-space: nowrap; }
+.receipt .r-line span:first-child, .receipt .r-total span:first-child, .receipt .r-title, .receipt .r-note, .status { font-family: var(--font-body); }
+.receipt hr { border: 0; margin: 6px 0; width: 100%; }
+.status { font-size: 0.85rem; padding: 7px 11px; line-height: 1.5; }
+strong { font-weight: 700; }
+.key { display: flex; flex-direction: column; gap: 6px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 0.95rem; min-height: 44px; }
+.explain { display: flex; flex-direction: column; gap: 14px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+details summary { cursor: pointer; }
+details p { margin-top: 8px; }
+.faq { display: flex; flex-direction: column; }
+.notice { display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* 시안 B · 생기: 파랑 띠 머리글, 노란 가격표 버튼, 진짜 영수증처럼 톱니 모양 결과. 둥글고 밝은 매장 느낌 */
+:root {
+  --bg: #eef4fd; --surface: #ffffff; --paper: #fffef9; --fg: #10213f; --muted: #52607e; --line: #d3dff0;
+  --accent: #1560f0; --accent-soft: #e0ebff; --on-accent: #ffffff;
+  --hero-a: #1560f0; --hero-b: #08a6bd; --on-hero: #ffffff; --on-hero-muted: #dbe8ff;
+  --pop: #ffd43b; --on-pop: #3a2c00; --mark: #ffe580; --key-bg: #fff8d8;
+  --ink: #0f1d36; --on-ink: #d8ff5c; --shadow: 0 1px 2px #10213f12, 0 10px 28px -14px #1560f055; --receipt-shadow: #10213f26;
+  --ok: #08815a; --ok-soft: #dcf4e9; --warn: #bd520a; --warn-soft: #ffecdc;
+  --font-display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans KR", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { padding-block: 0 80px; gap: 44px; }
+header {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-block: calc(env(safe-area-inset-top, 0px) + 44px) 52px;
+  color: var(--on-hero);
+  border-image: linear-gradient(120deg, var(--hero-a) 30%, var(--hero-b)) fill 0 / 0 / 0 100vmax;
+}
+h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 400; line-height: 1.15; color: var(--on-hero); }
+.lead { color: var(--on-hero-muted); font-size: 1.02rem; max-width: 54ch; }
+.badge { background: var(--pop); color: var(--on-pop); font-weight: 700; font-size: 0.82rem; padding: 4px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+nav.toc { background: var(--bg); gap: 8px; padding-block: 10px; margin-top: -30px; }
+nav.toc a { background: var(--surface); color: var(--fg); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; box-shadow: var(--shadow); }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+h2 { font-size: clamp(1.55rem, 5.5vw, 2rem); font-weight: 400; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 10px; height: 1.1em; border-radius: 4px; background: var(--pop); flex: none; }
+h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
+.card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+.field label { font-weight: 700; font-size: 0.92rem; }
+.field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
+.chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 20px 10px repeat-x; }
+.receipt .r-title { text-align: center; font-weight: 700; letter-spacing: 0.14em; font-size: 0.82rem; color: var(--muted); padding-bottom: 10px; margin-bottom: 4px; border-bottom: 2px dashed var(--line); }
+.receipt hr { border-top: 2px dashed var(--line); }
+.receipt .r-total { align-items: baseline; font-weight: 700; }
+.receipt .r-total span:last-child { font-size: 1.5rem; color: var(--accent); }
+.receipt .r-note { font-size: 0.78rem; color: var(--muted); line-height: 1.55; }
+.status { border-radius: 10px; font-weight: 500; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+mark { background: linear-gradient(transparent 50%, var(--mark) 50%); color: inherit; font-weight: 700; padding: 0 2px; }
+.key { background: var(--key-bg); border: 2px dashed var(--pop); border-radius: 16px; padding: 16px 18px; }
+.key p { font-weight: 700; }
+.key ol, .key ul { margin: 0; padding-left: 1.3em; }
+.formula { background: var(--ink); color: var(--on-ink); font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; padding: 14px 18px; border-radius: 14px; }
+.table-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
+table { font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+td.num { font-family: var(--font-mono); }
+.faq { gap: 10px; }
+details { background: var(--surface); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
+details[open] { outline: 2px solid var(--accent); outline-offset: -2px; }
+details summary { font-weight: 700; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+details p { color: var(--muted); }
+.btn-link { padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 2px dashed var(--line); padding-top: 24px; }
+nav.toc { border-bottom: 0; }
+.card, .receipt, .formula, details { border: 0; }
+.tool-btn { border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 5px 12px; min-height: 32px; }
+.tool-btn:hover, .tool-btn:focus-visible { background: var(--accent); color: var(--on-accent); }
+.site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
+.chip:hover, .chip:focus-visible { color: var(--on-pop); }
+</style>
+<style>
+.site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+.site-links a { color: var(--muted); }
+.site-links a:hover, .site-links a:focus-visible { color: var(--accent); }
+</style>
+<link rel="canonical" href="https://lungdary.github.io/storecal/juhyu.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="편의점 알바 주휴수당, 사장님이 꼭 알아야 할 조건과 계산법">
+<meta property="og:description" content="주 15시간 이상·개근 조건과 2026년 최저시급 기준 주휴수당 금액표, 결근·지각·연차·퇴사한 주 정리">
+<meta property="og:url" content="https://lungdary.github.io/storecal/juhyu.html">
+<style>
+/* 글 페이지: 어르신도 읽기 쉽게 글자를 키우고 줄 간격을 넓힘 */
+.article { display: flex; flex-direction: column; gap: 48px; font-size: 1.125rem; line-height: 1.85; }
+.article .explain { max-width: 64ch; }
+.article h3 { font-size: 1.2rem; margin-top: 8px; }
+.article table { font-size: 1rem; }
+.article .small { font-size: 0.95rem; color: var(--muted); }
+.article details { font-size: 1.05rem; }
+.article details p { color: var(--fg); }
+header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
+.article .formula { white-space: normal; }
+.article td, .article th { white-space: nowrap; }
+.article table.multi td { white-space: normal; }
+.article table:not(.multi) th:not(:first-child) { text-align: right; }
+@media (max-width: 480px) { .article th, .article td { padding: 10px 8px; } .article table { font-size: 0.95rem; } }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "주 15시간이 안 되는 알바도 주휴수당을 줘야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "아닙니다. 4주 평균으로 1주 일하기로 정한 시간이 15시간 미만이면 주휴수당 대상이 아닙니다(근로기준법 제18조 제3항). 딱 15시간이면 대상입니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "직원이 4명 이하인 작은 편의점도 주휴수당을 줘야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 주휴일을 정한 근로기준법 제55조 제1항은 상시 4명 이하 사업장에도 적용됩니다. 주 15시간 이상, 그 주 개근이면 줘야 합니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "한 주에 하루 결근하면 그달 주휴수당이 모두 없어지나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "아닙니다. 주휴수당은 한 주 단위로 따집니다. 결근한 그 주만 주휴수당이 없고, 개근한 다른 주는 그대로 줘야 합니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "지각이나 조퇴를 한 주에도 주휴수당을 줘야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 고용노동부는 지각, 조퇴, 휴가 등은 결근으로 처리할 수 없다고 봅니다. 정한 근무일에 출근했다면 그 주는 개근으로 봅니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "일주일만 일하고 그만둔 알바도 주휴수당을 받나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "1주일 동안 근로관계가 이어졌고 정한 날에 모두 출근했다면 받을 수 있습니다. 고용노동부가 2021년 8월 4일 바꾼 해석 기준입니다. 근로관계가 1주일을 채우지 못하고 끝났다면 생기지 않습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "근무시간이 주마다 다르면 주휴수당은 어떻게 계산하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "15시간 이상인지는 4주 평균으로 판단합니다. 고용노동부 자료의 계산식은 \"4주간의 소정근로시간 ÷ 통상근로자의 4주 소정근로일수(보통 20일) × 시급\"입니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "2027년에는 주휴수당이 얼마로 바뀌나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "2027년 최저시급은 10,700원입니다. 주 15시간 알바는 1주 32,100원, 주 40시간 이상은 1주 85,600원입니다."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge-row"><span class="badge">2026년 최저임금 10,320원</span><span class="badge">2027년 10,700원</span><span class="badge">2026년 12월 9일 확인</span></div>
+  <h1>편의점 알바 주휴수당, 사장님이 꼭 알아야 할 조건과 계산법</h1>
+  <p class="lead">주휴수당을 줘야 하는지, 얼마를 줘야 하는지 헷갈리는 사장님을 위해 법 조문과 고용노동부 자료를 확인해서 쉽게 정리했습니다.</p>
+</header>
+
+<nav class="toc" aria-label="글 목차">
+  <a href="#what">주휴수당이란</a>
+  <a href="#condition">받는 조건</a>
+  <a href="#calc">계산법·금액표</a>
+  <a href="#cases">헷갈리는 경우</a>
+  <a href="#monthly">월급제</a>
+  <a href="#faq">자주 묻는 질문</a>
+</nav>
+
+<article class="article">
+
+<section class="calc" id="what">
+  <h2>주휴수당이란? 한 줄 요약</h2>
+  <div class="explain">
+    <div class="key">
+      <p>한 주 동안 정해진 날에 모두 나와서 일한 직원에게, 쉬는 날 하루치 임금을 주는 것이 주휴수당입니다.</p>
+    </div>
+    <p>근로기준법 제55조 제1항은 <strong>"사용자는 근로자에게 1주에 평균 1회 이상의 유급휴일을 보장하여야 한다"</strong>고 정하고 있습니다.</p>
+    <p>"유급휴일"은 <strong>일하지 않아도 돈을 받는 쉬는 날</strong>이라는 뜻입니다. 이 쉬는 날에 주는 돈을 흔히 주휴수당이라고 부릅니다.</p>
+    <p><strong>알바도, 직원이 4명 이하인 작은 매장도</strong> 조건을 채우면 줘야 합니다. 4명 이하 매장에도 이 조항(제55조 제1항)이 적용되기 때문입니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="condition">
+  <h2>주휴수당 받는 조건 두 가지</h2>
+  <div class="explain">
+    <p>아래 <strong>두 가지를 모두</strong> 채우면 그 주의 주휴수당을 줘야 합니다.</p>
+    <h3>조건 1. 1주에 15시간 이상 일하기로 정한 직원</h3>
+    <ul>
+      <li>근로계약서에 정한 일하는 시간(소정근로시간)이 <strong>1주 15시간 이상</strong>이어야 합니다.</li>
+      <li>하루 3시간씩 주 5일이면 딱 15시간이라 <strong>대상입니다.</strong></li>
+      <li>주 15시간 미만(예: 주 14시간)이면 <strong>대상이 아닙니다.</strong> (근로기준법 제18조 제3항)</li>
+      <li>주마다 시간이 다르면 <strong>4주를 평균</strong>해서 판단합니다.</li>
+    </ul>
+    <h3>조건 2. 그 주에 정한 날을 모두 출근(개근)</h3>
+    <ul>
+      <li>근로기준법 시행령 제30조: 유급휴일은 <strong>"1주 동안의 소정근로일을 개근한 자"</strong>에게 줍니다.</li>
+      <li>예를 들어 월·수·금 근무로 정했다면, 그 주 월·수·금에 모두 나오면 개근입니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="calc" id="calc">
+  <h2>주휴수당 계산 방법과 금액표</h2>
+  <div class="explain">
+    <div class="formula">1주 주휴수당 = (1주 일하는 시간 ÷ 40) × 8시간 × 시급</div>
+    <ul>
+      <li>쉽게 말해 <strong>1주 일하는 시간의 5분의 1</strong>만큼을 시급으로 쳐서 줍니다.</li>
+      <li>주 40시간 이상 일해도 <strong>최대 8시간분</strong>까지만 계산합니다.</li>
+    </ul>
+    <p><strong>예시</strong>: 시급 10,320원, 하루 6시간 × 주 5일(주 30시간)<br>
+    (30 ÷ 40) × 8 = 6시간 → 6 × 10,320원 = <mark>1주 61,920원</mark></p>
+
+    <h3>2026년 최저시급(10,320원) 기준 금액표</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>주 근무</th><th>주휴</th><th>1주 금액</th><th>한 달(약)</th></tr></thead>
+        <tbody>
+          <tr><td>15시간</td><td class="num">3시간</td><td class="num">30,960원</td><td class="num">134,529원</td></tr>
+          <tr><td>20시간</td><td class="num">4시간</td><td class="num">41,280원</td><td class="num">179,371원</td></tr>
+          <tr><td>25시간</td><td class="num">5시간</td><td class="num">51,600원</td><td class="num">224,214원</td></tr>
+          <tr><td>30시간</td><td class="num">6시간</td><td class="num">61,920원</td><td class="num">269,057원</td></tr>
+          <tr><td>35시간</td><td class="num">7시간</td><td class="num">72,240원</td><td class="num">313,900원</td></tr>
+          <tr><td>40시간<br>이상</td><td class="num">8시간</td><td class="num">82,560원</td><td class="num">358,743원</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>2027년 최저시급(10,700원) 기준 금액표</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>주 근무</th><th>주휴</th><th>1주 금액</th><th>한 달(약)</th></tr></thead>
+        <tbody>
+          <tr><td>15시간</td><td class="num">3시간</td><td class="num">32,100원</td><td class="num">139,482원</td></tr>
+          <tr><td>20시간</td><td class="num">4시간</td><td class="num">42,800원</td><td class="num">185,976원</td></tr>
+          <tr><td>25시간</td><td class="num">5시간</td><td class="num">53,500원</td><td class="num">232,470원</td></tr>
+          <tr><td>30시간</td><td class="num">6시간</td><td class="num">64,200원</td><td class="num">278,964원</td></tr>
+          <tr><td>35시간</td><td class="num">7시간</td><td class="num">74,900원</td><td class="num">325,458원</td></tr>
+          <tr><td>40시간<br>이상</td><td class="num">8시간</td><td class="num">85,600원</td><td class="num">371,952원</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">한 달 금액은 매주 개근했다고 보고, 한 달 평균 주 수(365 ÷ 7 ÷ 12 = 약 4.345주)를 곱한 값입니다. 실제로는 그달에 낀 주 수와 결근 여부에 따라 달라집니다.</p>
+    <div class="btn-row"><a class="btn-link" href="./#juhyu">내 시급·시간으로 바로 계산하기</a></div>
+  </div>
+</section>
+
+<section class="calc" id="cases">
+  <h2>헷갈리는 경우: 결근·지각·연차·퇴사한 주</h2>
+  <div class="explain">
+    <h3>결근한 주</h3>
+    <p>정한 근무일에 하루라도 결근했다면 <strong>그 주는 주휴수당이 없습니다.</strong> 판단은 <strong>한 주 단위</strong>라서, 다른 주는 개근했다면 그대로 줘야 합니다. 한 번 결근했다고 한 달 치가 모두 없어지는 것은 아닙니다.</p>
+
+    <h3>지각·조퇴한 주</h3>
+    <p>지각이나 조퇴는 <strong>결근이 아닙니다.</strong> 고용노동부는 "소정근로일 중의 지각, 조퇴, 휴일, 휴가, 휴업 등은 결근으로 처리할 수 없다"고 답변했습니다(고용노동부 1350 답변, 2025.4.8). 그래서 지각·조퇴만 있었다면 그 주 주휴수당은 줘야 합니다.</p>
+
+    <h3>연차휴가를 쓴 주</h3>
+    <p>위 답변처럼 <strong>휴가를 쓴 날은 결근으로 보지 않습니다.</strong> 그 주의 나머지 근무일에 모두 나왔다면 주휴수당이 생깁니다.</p>
+    <p>다만 <strong>직원이 4명 이하인 매장</strong>은 근로기준법의 연차휴가 조항(제60조)이 적용되지 않아, 법으로 연차를 줘야 할 의무는 없습니다.</p>
+
+    <h3>퇴사하는 마지막 주</h3>
+    <p>고용노동부는 2021년 8월 4일 해석을 바꿨습니다. 지금 기준은 이렇습니다.</p>
+    <div class="key">
+      <p>1주일 동안 근로관계가 이어졌고 그 주를 개근했다면, 다음 주에 일할 예정이 없어도 주휴수당이 생깁니다.</p>
+    </div>
+    <p>월~금 근무, 일요일이 주휴일인 알바가 그 주를 개근한 경우를 예로 들면 다음과 같습니다(당시 보도 내용 기준).</p>
+    <div class="table-wrap">
+      <table class="multi">
+        <thead><tr><th>퇴사 날짜</th><th>주휴수당</th></tr></thead>
+        <tbody>
+          <tr><td>그 주 토요일이나 일요일에 퇴사</td><td>없음</td></tr>
+          <tr><td>다음 주 월요일에 퇴사 (일요일까지 근로관계 유지)</td><td><strong>있음</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>퇴사 날짜를 언제로 볼지는 근로계약과 사직 처리에 따라 다를 수 있습니다. 애매하면 <strong>고용노동부 상담센터(국번 없이 1350)</strong>에 확인하세요.</p>
+  </div>
+</section>
+
+<section class="calc" id="monthly">
+  <h2>월급제 알바, 주휴수당이 포함됐는지 보는 법</h2>
+  <div class="explain">
+    <p>월급으로 주는 직원은 주휴수당이 <strong>월급 안에 들어가 있는지</strong>가 중요합니다. 아래 순서로 확인해 보세요.</p>
+    <ol>
+      <li><strong>근로계약서를 봅니다.</strong> "월급에 주휴수당 포함"처럼 적혀 있는지 확인합니다.</li>
+      <li><strong>월급이 최저임금 이상인지 봅니다.</strong> 월급을 시급으로 바꿀 때는 일한 시간에 <strong>주휴 시간까지 더해서</strong> 나눕니다(최저임금법 시행령 제5조).</li>
+    </ol>
+    <h3>주 40시간 직원: 209시간</h3>
+    <div class="formula">(40시간 + 주휴 8시간) × 4.345주 ≈ 209시간</div>
+    <p>그래서 2026년 최저임금 월급은 10,320원 × 209시간 = <mark>2,156,880원</mark>이고, 이 금액에는 주휴수당이 들어 있습니다. 2027년은 10,700원 × 209시간 = <strong>2,236,300원</strong>입니다.</p>
+    <h3>주 30시간 직원 예시</h3>
+    <p>(30시간 + 주휴 6시간) × 4.345주 ≈ 156.4시간입니다. 2026년 최저시급으로 계산하면 약 <strong>1,614,343원</strong>이 주휴수당을 포함한 최저 월급입니다.</p>
+    <p class="small">월급에 주휴수당이 포함됐는지는 계약 내용과 임금을 정한 방식에 따라 법원 판단이 갈린 사례가 있습니다. 분쟁을 막으려면 <strong>계약서에 포함 여부와 계산 시간을 적어 두는 것</strong>이 좋습니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="faq">
+  <h2>주휴수당 자주 묻는 질문</h2>
+  <div class="faq">
+    <details><summary>주 15시간이 안 되는 알바도 주휴수당을 줘야 하나요?</summary><p>아닙니다. 4주 평균으로 1주 일하기로 정한 시간이 15시간 미만이면 주휴수당 대상이 아닙니다(근로기준법 제18조 제3항). 딱 15시간이면 대상입니다.</p></details>
+    <details><summary>직원이 4명 이하인 작은 편의점도 주휴수당을 줘야 하나요?</summary><p>네. 주휴일을 정한 근로기준법 제55조 제1항은 상시 4명 이하 사업장에도 적용됩니다. 주 15시간 이상, 그 주 개근이면 줘야 합니다.</p></details>
+    <details><summary>한 주에 하루 결근하면 그달 주휴수당이 모두 없어지나요?</summary><p>아닙니다. 주휴수당은 한 주 단위로 따집니다. 결근한 그 주만 주휴수당이 없고, 개근한 다른 주는 그대로 줘야 합니다.</p></details>
+    <details><summary>지각이나 조퇴를 한 주에도 주휴수당을 줘야 하나요?</summary><p>네. 고용노동부는 지각, 조퇴, 휴가 등은 결근으로 처리할 수 없다고 봅니다. 정한 근무일에 출근했다면 그 주는 개근으로 봅니다.</p></details>
+    <details><summary>일주일만 일하고 그만둔 알바도 주휴수당을 받나요?</summary><p>1주일 동안 근로관계가 이어졌고 정한 날에 모두 출근했다면 받을 수 있습니다. 고용노동부가 2021년 8월 4일 바꾼 해석 기준입니다. 근로관계가 1주일을 채우지 못하고 끝났다면 생기지 않습니다.</p></details>
+    <details><summary>근무시간이 주마다 다르면 주휴수당은 어떻게 계산하나요?</summary><p>15시간 이상인지는 4주 평균으로 판단합니다. 고용노동부 자료의 계산식은 "4주간의 소정근로시간 ÷ 통상근로자의 4주 소정근로일수(보통 20일) × 시급"입니다.</p></details>
+    <details><summary>2027년에는 주휴수당이 얼마로 바뀌나요?</summary><p>2027년 최저시급은 10,700원입니다. 주 15시간 알바는 1주 32,100원, 주 40시간 이상은 1주 85,600원입니다.</p></details>
+  </div>
+</section>
+
+<section class="calc" id="go">
+  <h2>주휴수당 계산기 바로가기</h2>
+  <div class="explain">
+    <p>시급과 근무시간만 넣으면 주휴수당, 한 달 인건비, 4대보험, 퇴직금까지 바로 계산됩니다. 결근한 주도 반영할 수 있습니다.</p>
+    <div class="btn-row">
+      <a class="btn-link" href="./#juhyu">주휴수당 계산기</a>
+      <a class="btn-link ghost" href="./#monthly">월 인건비 계산기</a>
+      <a class="btn-link ghost" href="./#severance">퇴직금 계산기</a>
+    </div>
+  </div>
+</section>
+
+</article>
+
+<footer class="notice">
+  <p><strong>참고한 자료</strong></p>
+  <ul>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ea%b8%b0%ec%a4%80%eb%b2%95-%ec%a0%9c55%ec%a1%b0/" target="_blank" rel="noopener">근로기준법 제55조(휴일) 조문</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ea%b8%b0%ec%a4%80%eb%b2%95-%ec%a0%9c18%ec%a1%b0/" target="_blank" rel="noopener">근로기준법 제18조 제3항(주 15시간 미만 적용 제외) 조문</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ea%b8%b0%ec%a4%80%eb%b2%95-%ec%8b%9c%ed%96%89%eb%a0%b9-%ec%a0%9c30%ec%a1%b0/" target="_blank" rel="noopener">근로기준법 시행령 제30조(1주 개근자에게 유급휴일) 조문</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ea%b8%b0%ec%a4%80%eb%b2%95-%ec%8b%9c%ed%96%89%eb%a0%b9-%eb%b3%84%ed%91%9c1-%ea%b7%bc%eb%a1%9c%ea%b3%84%ec%95%bd-%ec%a0%81%ec%9a%a9%eb%b2%94%ec%9c%84/" target="_blank" rel="noopener">근로기준법 시행령 별표1(상시 4명 이하 사업장 적용 조항)</a></li>
+    <li><a href="https://korea.legal/wiki/%ec%b5%9c%ec%a0%80%ec%9e%84%ea%b8%88%eb%b2%95-%ec%8b%9c%ed%96%89%eb%a0%b9-%ec%a0%9c5%ec%a1%b0/" target="_blank" rel="noopener">최저임금법 시행령 제5조(월급을 시간급으로 바꾸는 방법)</a></li>
+    <li><a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B7%BC%EB%A1%9C%EA%B8%B0%EC%A4%80%EB%B2%95" target="_blank" rel="noopener">국가법령정보센터, 근로기준법 원문</a></li>
+    <li><a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1307833_1118.html" target="_blank" rel="noopener">복지로(고용노동부 제공), 단시간 근로자도 주휴수당을 받을 수 있나요? (2025.2.11)</a></li>
+    <li><a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/news/1308402_1114.html" target="_blank" rel="noopener">복지로, 2026년 최저임금 시간급 10,320원·월 2,156,880원 (2025.8.5 고시)</a></li>
+    <li><a href="https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=4905" target="_blank" rel="noopener">택스넷, 2027년 최저임금 시간급 10,700원·월 2,236,300원 (2026.8.5 고시)</a></li>
+    <li><a href="https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20210802167" target="_blank" rel="noopener">고용노동부, 주휴수당 및 연차유급휴가 산정방법 행정해석 변경 안내 (2021.8.4)</a></li>
+    <li><a href="https://www.newsis.com/view/NISX20210810_0001544263" target="_blank" rel="noopener">뉴시스, 고용부 주휴수당 행정해석 변경 (퇴사하는 주 예시, 2021.8.10)</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b3%a0%ec%9a%a9%eb%85%b8%eb%8f%99%eb%b6%80-%ec%a7%80%ea%b0%81-%ec%a1%b0%ed%87%b4%ec%99%80-%ec%a3%bc%ed%9c%b4%ec%9d%bc-%ea%b0%9c%ea%b7%bc/" target="_blank" rel="noopener">고용노동부 1350 답변, 지각·조퇴와 주휴일 개근 (2025.4.8)</a></li>
+    <li><a href="https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=228463" target="_blank" rel="noopener">법률신문, 월 고정수당에 주휴수당이 포함돼 있는가 (2026.10.28)</a></li>
+  </ul>
+  <p>이 글은 참고용이며 법률 자문이 아닙니다. 실제 사례는 고용노동부 상담센터(국번 없이 1350)나 노무사에게 확인하세요. 마지막 확인일: 2026년 12월 9일.</p>
+</footer>
+  <nav class="site-links" aria-label="사이트 정보">
+    <a href="./">계산기</a>
+    <a href="pop.html">행사 POP 만들기</a>
+    <a href="juhyu.html">주휴수당 알아보기</a>
+    <a href="about.html">운영자 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
+  </nav>
+</div>
+</body>
+</html>
