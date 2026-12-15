@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>행사 POP 만들기 | 쇼카드 사진으로 1+1·2+1·할인 POP 인쇄</title>
+<meta name="description" content="쇼카드 사진을 올리면 행사 종류와 상품명을 읽어 POP를 만들어 줍니다. 상품 사진 자동 누끼, A4·A5 컬러 인쇄, 손글씨 SALE·할인중·초특가 템플릿까지 무료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: 한 열 문서형. 각 계산기는 입력 카드 + 영수증 모양 결과, 아래에 설명 글 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #fffdf7;
+  --fg: #1b2230;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --accent: #1d4ed8;
+  --accent-soft: #e6edfd;
+  --ok: #0f7a4a;
+  --ok-soft: #e3f4ec;
+  --warn: #a45a00;
+  --warn-soft: #fdf1e1;
+  --font-display: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+    --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+    --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+  --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+  --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { color: var(--muted); max-width: 62ch; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 0.8rem; letter-spacing: 0.02em; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+nav.toc {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; gap: 4px; overflow-x: auto; padding-block: 8px;
+}
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; font-size: 0.92rem; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+.field input[type="number"], .field input[type="date"] {
+  width: 100%; font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { flex: 1; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; font-family: var(--font-body); }
+.tool-btn { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.tool-btn:hover, .tool-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; }
+.check input { margin-top: 5px; accent-color: var(--accent); }
+/* 영수증 모양 결과 */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 20px 18px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.receipt .r-title { text-align: center; font-weight: 600; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--muted); }
+.receipt .r-line { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-line span:first-child { font-family: var(--font-body); }
+.receipt .r-line span:last-child { text-align: right; white-space: nowrap; }
+.receipt hr { border: 0; border-top: 1px dashed var(--line); margin: 6px 0; width: 100%; }
+.receipt .r-sub { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; font-size: 0.8rem; color: var(--muted); }
+.receipt .r-sub div { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-sub span:first-child { font-family: var(--font-body); }
+.receipt .r-total { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.15rem; gap: 12px; }
+.receipt .r-total span:first-child { font-family: var(--font-body); }
+.receipt .r-note { font-family: var(--font-body); font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.status { font-family: var(--font-body); font-size: 0.85rem; padding: 6px 10px; border-radius: 6px; line-height: 1.5; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+strong { font-weight: 700; }
+.explain strong, .faq strong { color: var(--fg); }
+mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+.key { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.key p { font-weight: 500; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { opacity: 0.9; outline: 2px solid var(--accent); outline-offset: 2px; }
+.explain { display: flex; flex-direction: column; gap: 12px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { font-weight: 600; font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; border-left: 4px solid var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { font-weight: 500; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details p { margin-top: 8px; color: var(--muted); }
+.faq { display: flex; flex-direction: column; gap: 8px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="design-b">
+/* 디자인 시안 덮어쓰기: 원본 style 뒤에 이 블록 하나만 추가하면 적용됩니다 */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; }
+nav.toc::-webkit-scrollbar { display: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 76px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.field input[type="number"], .field input[type="date"] { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; cursor: pointer; min-height: 34px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.6; cursor: pointer; }
+.check input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.receipt { display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums; min-width: 0; }
+.receipt .r-line, .receipt .r-total { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.receipt .r-line span:last-child, .receipt .r-total span:last-child { margin-left: auto; text-align: right; white-space: nowrap; }
+.receipt .r-line span:first-child, .receipt .r-total span:first-child, .receipt .r-title, .receipt .r-note, .status { font-family: var(--font-body); }
+.receipt hr { border: 0; margin: 6px 0; width: 100%; }
+.status { font-size: 0.85rem; padding: 7px 11px; line-height: 1.5; }
+strong { font-weight: 700; }
+.key { display: flex; flex-direction: column; gap: 6px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 0.95rem; min-height: 44px; }
+.explain { display: flex; flex-direction: column; gap: 14px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+details summary { cursor: pointer; }
+details p { margin-top: 8px; }
+.faq { display: flex; flex-direction: column; }
+.notice { display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* 시안 B · 생기: 파랑 띠 머리글, 노란 가격표 버튼, 진짜 영수증처럼 톱니 모양 결과. 둥글고 밝은 매장 느낌 */
+:root {
+  --bg: #eef4fd; --surface: #ffffff; --paper: #fffef9; --fg: #10213f; --muted: #52607e; --line: #d3dff0;
+  --accent: #1560f0; --accent-soft: #e0ebff; --on-accent: #ffffff;
+  --hero-a: #1560f0; --hero-b: #08a6bd; --on-hero: #ffffff; --on-hero-muted: #dbe8ff;
+  --pop: #ffd43b; --on-pop: #3a2c00; --mark: #ffe580; --key-bg: #fff8d8;
+  --ink: #0f1d36; --on-ink: #d8ff5c; --shadow: 0 1px 2px #10213f12, 0 10px 28px -14px #1560f055; --receipt-shadow: #10213f26;
+  --ok: #08815a; --ok-soft: #dcf4e9; --warn: #bd520a; --warn-soft: #ffecdc;
+  --font-display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans KR", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { padding-block: 0 80px; gap: 44px; }
+header {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-block: calc(env(safe-area-inset-top, 0px) + 44px) 52px;
+  color: var(--on-hero);
+  border-image: linear-gradient(120deg, var(--hero-a) 30%, var(--hero-b)) fill 0 / 0 / 0 100vmax;
+}
+h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 400; line-height: 1.15; color: var(--on-hero); }
+.lead { color: var(--on-hero-muted); font-size: 1.02rem; max-width: 54ch; }
+.badge { background: var(--pop); color: var(--on-pop); font-weight: 700; font-size: 0.82rem; padding: 4px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+nav.toc { background: var(--bg); gap: 8px; padding-block: 10px; margin-top: -30px; }
+nav.toc a { background: var(--surface); color: var(--fg); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; box-shadow: var(--shadow); }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+h2 { font-size: clamp(1.55rem, 5.5vw, 2rem); font-weight: 400; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 10px; height: 1.1em; border-radius: 4px; background: var(--pop); flex: none; }
+h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
+.card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+.field label { font-weight: 700; font-size: 0.92rem; }
+.field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
+.chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 20px 10px repeat-x; }
+.receipt .r-title { text-align: center; font-weight: 700; letter-spacing: 0.14em; font-size: 0.82rem; color: var(--muted); padding-bottom: 10px; margin-bottom: 4px; border-bottom: 2px dashed var(--line); }
+.receipt hr { border-top: 2px dashed var(--line); }
+.receipt .r-total { align-items: baseline; font-weight: 700; }
+.receipt .r-total span:last-child { font-size: 1.5rem; color: var(--accent); }
+.receipt .r-note { font-size: 0.78rem; color: var(--muted); line-height: 1.55; }
+.status { border-radius: 10px; font-weight: 500; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+mark { background: linear-gradient(transparent 50%, var(--mark) 50%); color: inherit; font-weight: 700; padding: 0 2px; }
+.key { background: var(--key-bg); border: 2px dashed var(--pop); border-radius: 16px; padding: 16px 18px; }
+.key p { font-weight: 700; }
+.key ol, .key ul { margin: 0; padding-left: 1.3em; }
+.formula { background: var(--ink); color: var(--on-ink); font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; padding: 14px 18px; border-radius: 14px; }
+.table-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
+table { font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+td.num { font-family: var(--font-mono); }
+.faq { gap: 10px; }
+details { background: var(--surface); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
+details[open] { outline: 2px solid var(--accent); outline-offset: -2px; }
+details summary { font-weight: 700; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+details p { color: var(--muted); }
+.btn-link { padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 2px dashed var(--line); padding-top: 24px; }
+nav.toc { border-bottom: 0; }
+.card, .receipt, .formula, details { border: 0; }
+.tool-btn { border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 5px 12px; min-height: 32px; }
+.tool-btn:hover, .tool-btn:focus-visible { background: var(--accent); color: var(--on-accent); }
+.site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
+.chip:hover, .chip:focus-visible { color: var(--on-pop); }
+</style>
+<style>
+.site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+.site-links a { color: var(--muted); }
+.site-links a:hover, .site-links a:focus-visible { color: var(--accent); }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Nanum+Pen+Script&display=swap">
+<style id="pop-style">
+/* 행사 POP 만들기 전용 */
+.steps { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 1.3em; }
+.pop-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 720px) { .pop-grid { grid-template-columns: 1fr; } }
+.field input[type="text"], .field select {
+  width: 100%; font: inherit; font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg);
+}
+.field input[type="text"]:focus-visible, .field select:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: inherit; font-weight: 700; font-size: 0.92rem; padding: 8px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; min-height: 40px; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.seg button:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatches button { width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--surface); box-shadow: 0 0 0 2px var(--line); cursor: pointer; background: var(--sw); }
+.swatches button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--fg); }
+.swatches button:focus-visible { outline: 3px solid var(--pop); outline-offset: 3px; }
+.btn { font: inherit; font-weight: 700; font-size: 0.95rem; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 18px; min-height: 44px; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.btn.ghost { background: var(--surface); color: var(--accent); }
+.btn.big { background: var(--pop); border-color: var(--pop); color: var(--on-pop); font-size: 1.05rem; padding: 12px 22px; }
+.btn:hover, .btn:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.btn.big:hover, .btn.big:focus-visible { outline-color: var(--accent); }
+.btn[disabled] { opacity: 0.5; cursor: wait; }
+.upload { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 22px 16px; border: 2px dashed var(--accent); border-radius: 18px; background: var(--accent-soft); color: var(--accent); font-weight: 700; cursor: pointer; }
+.upload small { font-weight: 500; color: var(--muted); }
+.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.upload:focus-within { outline: 3px solid var(--pop); outline-offset: 2px; }
+.prog { font-size: 0.88rem; color: var(--muted); min-height: 1.4em; }
+.prog.err { color: var(--warn); font-weight: 700; }
+.picker { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; overflow: hidden; background: var(--bg); line-height: 0; }
+.picker canvas { width: 100%; height: auto; display: block; }
+.picker .sel { position: absolute; border: 3px solid var(--pop); box-shadow: 0 0 0 9999px #0008; border-radius: 4px; pointer-events: none; }
+.checker { background: repeating-conic-gradient(#e6e9ef 0 25%, #fff 0 50%) 0 0 / 18px 18px; border-radius: 12px; display: flex; align-items: center; justify-content: center; min-height: 120px; padding: 10px; }
+.checker img { max-height: 220px; max-width: 100%; }
+.num-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.85rem; color: var(--muted); }
+.ocr-raw { white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+.sticky-preview { position: sticky; top: 70px; display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 720px) { .sticky-preview { position: static; } }
+.tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
+@media (max-width: 520px) { .tpl-grid { grid-template-columns: 1fr 1fr; gap: 12px; } .tpl .btn { font-size: 0.78rem; padding: 6px 8px; } }
+.tpl { display: flex; flex-direction: column; gap: 8px; }
+.tpl .pop-frame { cursor: pointer; border-radius: 6px; box-shadow: var(--shadow); }
+.tpl .pop-frame:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.tpl-name { font-weight: 700; font-size: 0.92rem; text-align: center; }
+.tpl .btn { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
+.hidden-file { display: none; }
+
+/* 인쇄 미리보기 */
+dialog.pv { border: 0; border-radius: 20px; padding: 0; width: min(560px, 94vw); max-height: 94vh; background: var(--surface); color: var(--fg); box-shadow: 0 20px 60px #0006; }
+dialog.pv::backdrop { background: #0a1222b3; }
+.pv-in { display: flex; flex-direction: column; gap: 14px; padding: 18px; }
+.pv-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pv-head h3 { font-size: 1.05rem; }
+.pv-stage { background: #8a93a6; border-radius: 12px; padding: 16px; display: flex; justify-content: center; }
+.pv-stage .sheet { background: #fff; box-shadow: 0 6px 20px #0005; display: flex; }
+.pv-note { font-size: 0.85rem; color: var(--muted); }
+
+/* ===== POP 본체: 모든 크기를 폭 기준(cqw)으로 잡아 A4·A5·미리보기에서 같은 모양 ===== */
+.pop-frame { container-type: inline-size; width: 100%; background: #fff; overflow: hidden; line-height: 1.1; color: #151515; }
+.pop { position: relative; width: 100cqw; height: 141.42cqw; overflow: hidden; background: #fff; font-family: "Black Han Sans", "Jua", "Noto Sans KR", sans-serif; --c: #e8262d; --c2: #ffe14d; }
+.pop * { box-sizing: border-box; }
+.pop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pop.pop-land { height: 70.71cqw; background: transparent; }
+
+/* 상품 POP */
+.pm { display: flex; flex-direction: column; }
+.pm-top { position: relative; flex: none; height: 36cqw; background: var(--c); color: #fff; display: flex; align-items: center; justify-content: center; gap: 3cqw; padding-bottom: 3cqw; }
+.pm-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3.9cqw; height: 4cqw; background: conic-gradient(from -45deg at 50% 100%, var(--c) 90deg, transparent 0) 0 0 / 8cqw 4cqw repeat-x; transform: scaleY(-1); }
+.pm-type { font-size: 30cqw; letter-spacing: -0.02em; text-shadow: 0.8cqw 0.8cqw 0 #0003; white-space: nowrap; }
+.pm-type.small { font-size: 22cqw; }
+.pm-rate { display: flex; flex-direction: column; align-items: flex-start; line-height: 0.95; }
+.pm-rate b { font-size: 21cqw; font-weight: 400; }
+.pm-rate span { font-size: 9cqw; background: var(--c2); color: #151515; padding: 0.6cqw 2cqw; border-radius: 1.5cqw; }
+.pm-body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; padding: 7cqw 6cqw 3cqw; }
+.pm-img { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.pm-img img { max-width: 92%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 1.2cqw 1.4cqw #0003); }
+.pm-name { text-align: center; color: #151515; line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; max-width: 100%; }
+.pm-name.noimg { margin-block: auto; }
+.pm-price { flex: none; display: flex; flex-direction: column; align-items: center; padding: 0 5cqw 4cqw; }
+.pm-reg { font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 5.4cqw; color: #666; text-decoration: line-through; text-decoration-thickness: 0.5cqw; text-decoration-color: var(--c); }
+.pm-sale { display: flex; align-items: baseline; gap: 1cqw; color: var(--c); white-space: nowrap; line-height: 1; }
+.pm-sale b { font-weight: 400; font-size: 25cqw; letter-spacing: -0.03em; }
+.pm-sale span { font-size: 10cqw; }
+.pm-unit { margin-top: 1.5cqw; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 4.6cqw; background: var(--c2); padding: 0.8cqw 3.5cqw; border-radius: 99cqw; }
+.pm-foot { flex: none; background: #151515; color: #fff; text-align: center; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 4.2cqw; padding: 2.2cqw 4cqw; }
+.pm.font-pen .pm-type, .pm.font-pen .pm-name, .pm.font-pen .pm-sale, .pm.font-pen .pm-rate b { font-family: "Nanum Pen Script", cursive; }
+.pm.font-pen .pm-type { font-size: 38cqw; }
+.pm.font-pen .pm-sale b { font-size: 32cqw; }
+.pm.font-jua .pm-type, .pm.font-jua .pm-name, .pm.font-jua .pm-sale, .pm.font-jua .pm-rate b { font-family: "Jua", sans-serif; }
+
+/* 인쇄: 화면은 숨기고 인쇄 영역만 */
+#print-area { display: none; }
+@media print {
+  html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  body::before { display: none !important; }
+  body > :not(#print-area) { display: none !important; }
+  #print-area { display: block !important; }
+  #print-area .sheet { display: flex; overflow: hidden; break-after: page; page-break-after: always; }
+  #print-area .sheet:last-child { break-after: auto; page-break-after: auto; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}
+</style>
+<style id="page-size"></style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge-row"><span class="badge">무료</span><span class="badge">회원가입 없음</span><span class="badge">사진은 내 폰 안에서만 처리</span></div>
+  <h1>행사 POP 만들기</h1>
+  <p class="lead">쇼카드 사진을 올리면 행사 종류와 상품명을 읽어 채워 드려요. 가격만 확인하고 A4나 A5로 컬러 인쇄하세요. 사진 없이 바로 뽑는 손글씨 템플릿도 있어요.</p>
+</header>
+
+<nav class="toc" aria-label="바로가기">
+  <a href="#make">상품 POP 만들기</a>
+  <a href="#templates">손글씨 쇼카드</a>
+  <a href="#howto">사용 방법</a>
+</nav>
+
+<section class="calc" id="make" aria-labelledby="make-h">
+  <h2 id="make-h">상품 POP 만들기</h2>
+  <div class="pop-grid">
+    <div style="display:flex;flex-direction:column;gap:20px;min-width:0">
+
+      <div class="card">
+        <h3>1. 쇼카드 사진 올리기 <span style="font-weight:500;color:var(--muted);font-size:0.85rem">(선택)</span></h3>
+        <label class="upload">
+          <span>📷 쇼카드 사진 찍기 · 고르기</span>
+          <small>행사 종류와 상품명, 가격을 읽어서 아래 칸에 채워요</small>
+          <input type="file" id="card-file" accept="image/*">
+        </label>
+        <p class="prog" id="ocr-prog" aria-live="polite"></p>
+        <div id="ocr-out" hidden>
+          <div class="num-chips" id="num-chips"></div>
+          <details style="margin-top:10px"><summary>사진에서 읽은 글자 전체 보기</summary><div class="ocr-raw" id="ocr-raw"></div></details>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. 상품 사진 (자동 누끼)</h3>
+        <p class="hint" style="font-size:0.85rem;color:var(--muted)">상품 사진을 올리면 배경을 자동으로 지워요. 쇼카드 사진을 올렸다면 아래 사진에서 상품 부분을 손가락으로 쓱 그어 고른 뒤 누끼 버튼을 누르세요.</p>
+        <label class="upload">
+          <span>🧃 상품 사진 따로 올리기</span>
+          <small>상품만 크게, 단색 배경 앞에서 찍으면 가장 깔끔해요</small>
+          <input type="file" id="prod-file" accept="image/*">
+        </label>
+        <div id="picker-wrap" hidden style="display:flex;flex-direction:column;gap:10px">
+          <div class="picker" id="picker"><canvas id="picker-canvas"></canvas><div class="sel" id="sel" hidden></div></div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="btn-cut">✂️ 고른 부분 자동 누끼</button>
+            <button type="button" class="btn ghost" id="btn-crop">배경 그대로 쓰기</button>
+            <button type="button" class="tool-btn" id="btn-all">전체 고르기</button>
+          </div>
+        </div>
+        <p class="prog" id="cut-prog" aria-live="polite"></p>
+        <div id="cut-out" hidden style="display:flex;flex-direction:column;gap:10px">
+          <div class="checker"><img id="cut-img" alt="POP에 들어갈 상품 사진"></div>
+          <div class="btn-row">
+            <button type="button" class="tool-btn" id="btn-noimg">사진 빼기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. 행사 내용</h3>
+        <div class="field">
+          <label id="type-l">행사 종류</label>
+          <div class="seg" role="group" aria-labelledby="type-l" id="type-seg">
+            <button type="button" data-v="1+1">1+1</button>
+            <button type="button" data-v="2+1">2+1</button>
+            <button type="button" data-v="할인">할인</button>
+            <button type="button" data-v="특가">특가</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-name">상품명</label>
+          <input type="text" id="f-name" placeholder="예: 바나나우유 240ml" maxlength="40">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="f-sale">행사가 (원)</label>
+            <input type="number" id="f-sale" inputmode="numeric" min="0" step="10" placeholder="1500">
+          </div>
+          <div class="field">
+            <label for="f-reg">정상가 (원)</label>
+            <input type="number" id="f-reg" inputmode="numeric" min="0" step="10" placeholder="비우면 안 나와요">
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="f-unit"> <span>1+1·2+1일 때 <strong>1개당 가격</strong> 표시 <span class="hint" style="color:var(--muted);font-size:0.8rem">(행사가 ÷ 받는 개수, 10원 미만 버림)</span></span></label>
+        <div class="field">
+          <label for="f-foot">아래 띠 문구 (선택)</label>
+          <input type="text" id="f-foot" placeholder="예: 행사기간 12.1 ~ 12.31" maxlength="30">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>4. 모양과 크기</h3>
+        <div class="field">
+          <label id="color-l">색</label>
+          <div class="swatches" role="group" aria-labelledby="color-l" id="color-seg"></div>
+        </div>
+        <div class="field">
+          <label id="font-l">글씨</label>
+          <div class="seg" role="group" aria-labelledby="font-l" id="font-seg">
+            <button type="button" data-v="bhs">굵은 글씨</button>
+            <button type="button" data-v="pen">손글씨</button>
+            <button type="button" data-v="jua">둥근 글씨</button>
+          </div>
+        </div>
+        <div class="field">
+          <label id="size-l">인쇄 크기</label>
+          <div class="seg" role="group" aria-labelledby="size-l" id="size-seg">
+            <button type="button" data-v="A4">A4 한 장</button>
+            <button type="button" data-v="A5">A5 용지</button>
+            <button type="button" data-v="A5x2">A4에 A5 두 장</button>
+          </div>
+          <span class="hint">매장 프린터에 A4 용지만 있다면 "A4에 A5 두 장"을 고른 뒤 가운데를 잘라 쓰세요.</span>
+        </div>
+        <button type="button" class="tool-btn" id="btn-reset" style="align-self:flex-start">입력값 초기화</button>
+      </div>
+    </div>
+
+    <div class="sticky-preview">
+      <div class="pop-frame" id="main-preview" aria-label="POP 미리보기"></div>
+      <button type="button" class="btn big" id="btn-print-main">🖨️ 인쇄 미리보기 · 인쇄</button>
+    </div>
+  </div>
+</section>
+
+<section class="calc" id="templates" aria-labelledby="tpl-h">
+  <h2 id="tpl-h">손글씨 쇼카드 (구름·톱니 POP)</h2>
+  <p>문구점에서 파는 형광 쇼카드처럼 생긴 POP예요. 가운데를 비워 두고 뽑아서 매직으로 가격을 쓰거나, 상품명과 가격을 넣어 손글씨체로 바로 뽑을 수 있어요. 그림을 누르면 인쇄 미리보기가 열려요.</p>
+  <div class="card">
+    <div class="field">
+      <label id="tfill-l">바탕색</label>
+      <div class="seg" role="group" aria-labelledby="tfill-l" id="tfill-seg"></div>
+      <span class="hint">가정·매장 프린터는 형광 잉크를 못 써서 형광색이 조금 차분하게 나와요. 진짜 형광 느낌을 원하면 <strong>흰 바탕</strong>을 골라 문구점 형광 색지에 인쇄하세요.</span>
+    </div>
+    <div class="field">
+      <label id="tshape-l">모양</label>
+      <div class="seg" role="group" aria-labelledby="tshape-l" id="tshape-seg">
+        <button type="button" data-v="">문구별 기본</button>
+        <button type="button" data-v="cloud">구름형</button>
+        <button type="button" data-v="burst">톱니형</button>
+        <button type="button" data-v="text">문자형</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="t-name">가운데 상품명 (선택)</label>
+        <input type="text" id="t-name" placeholder="비우면 빈칸으로 나와요" maxlength="20">
+      </div>
+      <div class="field">
+        <label for="t-price">가운데 가격 (선택)</label>
+        <input type="text" id="t-price" inputmode="numeric" placeholder="예: 1500" maxlength="12">
+      </div>
+    </div>
+    <div class="field">
+      <label for="t-custom">제목 직접 쓰기 (선택)</label>
+      <input type="text" id="t-custom" placeholder="예: 사장님 추천!" maxlength="10">
+      <span class="hint">쓰면 맨 앞에 내 문구 쇼카드가 생겨요.</span>
+    </div>
+    <div class="field">
+      <label id="tsize-l">인쇄 크기</label>
+      <div class="seg" role="group" aria-labelledby="tsize-l" id="tsize-seg">
+        <button type="button" data-v="L1">A4에 1장 (크게)</button>
+        <button type="button" data-v="L2">A4에 2장</button>
+        <button type="button" data-v="L4">A4에 4장</button>
+      </div>
+      <span class="hint">A4에 2장은 한 장이 약 21×15cm로 문구점 구름형 쇼카드 큰 것(약 18×16cm)과 비슷하고, 4장은 약 15×10cm예요. 테두리를 따라 오려 쓰세요.</span>
+    </div>
+  </div>
+  <div class="tpl-grid" id="tpl-grid"></div>
+</section>
+
+<section class="explain" id="howto" aria-labelledby="howto-h">
+  <h2 id="howto-h">사용 방법과 팁</h2>
+  <ol class="steps">
+    <li><strong>쇼카드 사진</strong>은 정면에서, 글자가 화면에 꽉 차게 찍어 주세요. 비스듬하거나 반사가 있으면 글자를 잘 못 읽어요.</li>
+    <li>읽은 내용은 <strong>꼭 눈으로 확인</strong>하고 고쳐 주세요. 특히 가격은 매장에서 바뀔 수 있으니 직접 넣는 것이 정확해요.</li>
+    <li><strong>자동 누끼</strong>는 처음 한 번 인공지능 모델(약 55MB)을 내려받아서 시간이 걸려요. 와이파이에서 쓰기를 권해요. 다음부터는 빨라져요.</li>
+    <li>인쇄 창이 뜨면 <strong>"배경 그래픽" 옵션을 켜고</strong>, 여백은 "없음", 배율은 "100%"로 맞추면 색이 꽉 차게 나와요.</li>
+  </ol>
+  <div class="key">
+    <p>사진은 어디에도 올라가지 않아요</p>
+    <p style="font-weight:500">글자 읽기와 누끼는 모두 이 기기의 브라우저 안에서 처리돼요. 처음 쓸 때 글자 인식 데이터와 누끼 모델 파일만 외부(jsDelivr, IMG.LY)에서 내려받아요.</p>
+  </div>
+  <div class="faq">
+    <details><summary>글자를 엉뚱하게 읽어요</summary><p>무료 글자 인식(Tesseract)은 반듯한 인쇄 글자에 맞춰져 있어서, 색 배경 위의 흰 글씨나 작은 글씨는 틀리기 쉬워요. 읽은 숫자는 버튼으로 보여 드리니 맞는 것을 눌러 넣거나 직접 입력해 주세요.</p></details>
+    <details><summary>누끼가 지저분하게 따져요</summary><p>상품 하나만 크게, 배경과 색이 다른 곳에서 찍으면 훨씬 깔끔해요. 그래도 어색하면 "배경 그대로 쓰기"를 누르면 고른 네모 부분을 그대로 써요.</p></details>
+    <details><summary>휴대폰에서도 인쇄되나요?</summary><p>휴대폰 브라우저의 인쇄 기능으로 프린터에 바로 보내거나 PDF로 저장할 수 있어요. 기기마다 메뉴 이름이 조금 달라요.</p></details>
+  </div>
+</section>
+
+<footer class="notice">
+  <p>이 도구는 편의점뿐 아니라 어느 가게에서나 쓸 수 있도록 만들었어요. 특정 회사의 로고나 상표는 넣지 않았어요.</p>
+  <p>사용한 공개 소프트웨어: 글자 인식 <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>(Apache-2.0), 배경 제거 <a href="https://github.com/imgly/background-removal-js" target="_blank" rel="noopener">IMG.LY background-removal</a>(AGPL-3.0), 글꼴 Google Fonts(나눔손글씨 펜·붓, 검은고딕, 개구, 도현, 주아).</p>
+</footer>
+  <nav class="site-links" aria-label="사이트 정보">
+    <a href="./">계산기</a>
+    <a href="pop.html">행사 POP 만들기</a>
+    <a href="about.html">운영자 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
+  </nav>
+</div>
+
+<dialog class="pv" id="pv" aria-labelledby="pv-h">
+  <div class="pv-in">
+    <div class="pv-head"><h3 id="pv-h">인쇄 미리보기</h3><button type="button" class="tool-btn" id="pv-close">닫기</button></div>
+    <div class="pv-stage" id="pv-stage"></div>
+    <p class="pv-note" id="pv-note"></p>
+    <div class="btn-row"><button type="button" class="btn big" id="pv-print">🖨️ 인쇄하기</button></div>
+  </div>
+</dialog>
+<div id="print-area"></div>
+<script>
+(() => {
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const won = (n) => Math.round(n).toLocaleString('ko-KR');
+
+// 외부 라이브러리 (모두 무료, 브라우저 안에서 동작)
+const LIB = {
+  tesseract: 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js',
+  bgRemoval: 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm',
+};
+
+const COLORS = [
+  { k: 'red', c: '#e8262d', c2: '#ffe14d', n: '빨강' },
+  { k: 'orange', c: '#ff6a00', c2: '#ffe14d', n: '주황' },
+  { k: 'blue', c: '#1560f0', c2: '#ffd43b', n: '파랑' },
+  { k: 'green', c: '#0a9b5a', c2: '#ffe14d', n: '초록' },
+  { k: 'pink', c: '#e6337a', c2: '#fff06a', n: '분홍' },
+  { k: 'black', c: '#151515', c2: '#ffd43b', n: '검정' },
+];
+const colorOf = (k) => COLORS.find((x) => x.k === k) || COLORS[0];
+const PAPER = {
+  // 상품 POP(세로형)
+  A4: { label: 'A4 세로 (210×297mm)', page: '210mm 297mm', sheetW: 210, sheetH: 297, popW: 210, n: 1 },
+  A5: { label: 'A5 세로 (148×210mm)', page: '148mm 210mm', sheetW: 148, sheetH: 210, popW: 148, n: 1 },
+  A5x2: { label: 'A4 가로에 A5 두 장 (가운데를 잘라 쓰세요)', page: '297mm 210mm', sheetW: 297, sheetH: 210, popW: 148.5, n: 2 },
+  // 손글씨 쇼카드(가로형)
+  L1: { label: 'A4 가로에 1장 (약 297×210mm)', page: '297mm 210mm', sheetW: 297, sheetH: 210, popW: 297, n: 1 },
+  L2: { label: 'A4 세로에 2장 (한 장 약 210×148mm)', page: '210mm 297mm', sheetW: 210, sheetH: 297, popW: 210, n: 2 },
+  L4: { label: 'A4 가로에 4장 (한 장 약 148×105mm)', page: '297mm 210mm', sheetW: 297, sheetH: 210, popW: 148.5, n: 4 },
+};
+
+// ---------- 상태 ----------
+const KEY = 'storecal-pop-v1';
+const DEF = { type: '1+1', name: '', sale: '', reg: '', unit: false, foot: '', color: 'red', font: 'bhs', size: 'A4', tFill: 'yellow', tShape: '', tName: '', tPrice: '', tCustom: '', tSize: 'L2' };
+let S = { ...DEF };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+let productImg = null; // dataURL
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+// ---------- 상품 POP ----------
+function nameSize(name, hasImg) {
+  const n = [...name].length;
+  if (!hasImg) return n <= 6 ? 15 : n <= 10 ? 12 : n <= 16 ? 9.5 : 7.5;
+  return n <= 8 ? 10 : n <= 14 ? 8 : n <= 22 ? 6.5 : 5.4;
+}
+function unitPrice(st) {
+  const sale = +st.sale;
+  if (!st.unit || !sale) return '';
+  const get = st.type === '1+1' ? 2 : st.type === '2+1' ? 3 : 0;
+  if (!get) return '';
+  const pay = st.type === '2+1' ? sale * 2 : sale;
+  return `1개당 ${won(Math.floor(pay / get / 10) * 10)}원꼴`;
+}
+function mainPopHTML(st) {
+  const col = colorOf(st.color);
+  const sale = +st.sale, reg = +st.reg;
+  let top;
+  if (st.type === '할인' && reg > sale && sale > 0) {
+    const rate = Math.round((1 - sale / reg) * 100);
+    top = `<div class="pm-rate"><b>${rate}%</b><span>할인</span></div>`;
+  } else {
+    top = `<span class="pm-type${[...st.type].length > 3 ? ' small' : ''}">${esc(st.type)}</span>`;
+  }
+  const name = st.name.trim();
+  const fs = nameSize(name, !!productImg);
+  const unit = unitPrice(st);
+  const saleDigits = won(sale).length;
+  const saleFs = saleDigits > 7 ? 18 : saleDigits > 5 ? 22 : 25;
+  return `<div class="pop pm font-${st.font}" style="--c:${col.c};--c2:${col.c2}">
+  <div class="pm-top">${top}</div>
+  <div class="pm-body">
+    ${productImg ? `<div class="pm-img"><img src="${productImg}" alt=""></div>` : ''}
+    ${name ? `<div class="pm-name${productImg ? '' : ' noimg'}" style="font-size:${fs}cqw">${esc(name)}</div>` : ''}
+  </div>
+  <div class="pm-price">
+    ${reg > 0 && reg !== sale ? `<div class="pm-reg">${won(reg)}원</div>` : ''}
+    ${sale > 0 ? `<div class="pm-sale"><b style="font-size:${st.font === 'pen' ? saleFs * 1.25 : saleFs}cqw">${won(sale)}</b><span>원</span></div>` : ''}
+    ${unit ? `<div class="pm-unit">${unit}</div>` : ''}
+  </div>
+  ${st.foot.trim() ? `<div class="pm-foot">${esc(st.foot.trim())}</div>` : ''}
+</div>`;
+}
+
+// ---------- 손글씨 쇼카드 (문구점에서 파는 구름형·톱니형·문자형 쇼카드를 본뜸) ----------
+// 가로형 카드: 폭 100cqw, 높이 70.7cqw (A 용지 비율). SVG 좌표는 141.42 × 100
+const W = 141.42, H = 100;
+const FILLS = [
+  { k: 'yellow', n: '형광 노랑', fill: '#f3ff2e', glow: '#fdffb8' },
+  { k: 'lime', n: '형광 연두', fill: '#8dff3a', glow: '#dcffb8' },
+  { k: 'orange', n: '형광 주황', fill: '#ffad1f', glow: '#ffe2a8' },
+  { k: 'pink', n: '형광 분홍', fill: '#ff6fc1', glow: '#ffd0ea' },
+  { k: 'white', n: '흰 바탕 (형광 색지용)', fill: '#ffffff', glow: '#ffffff' },
+];
+const fillOf = (k) => FILLS.find((x) => x.k === k) || FILLS[0];
+const EDGE = '#ff4f12', RED = '#e8141c', INK = '#1d1d1f';
+// 실제 판매 쇼카드 문구 + 매장에서 자주 쓰는 행사 문구
+const PHRASES = [
+  { t: '인기상품!', shape: 'cloud' }, { t: '히트상품!', shape: 'cloud' }, { t: '신상품!', shape: 'cloud' }, { t: 'SALE!', shape: 'cloud' },
+  { t: '가격인하!', shape: 'cloud' }, { t: 'NEW 신상품', shape: 'burst' }, { t: 'BIG SALE', shape: 'burst' }, { t: '초특가!', shape: 'burst' },
+  { t: '1+1', shape: 'burst' }, { t: '2+1', shape: 'burst' }, { t: '할인중!', shape: 'text' }, { t: '오늘만 특가', shape: 'text' },
+  { t: '20%', off: true, shape: 'burst' }, { t: '30%', off: true, shape: 'burst' }, { t: '40%', off: true, shape: 'burst' }, { t: '50%', off: true, shape: 'burst' },
+];
+let uid = 0;
+function rng(seed) { return () => ((seed = (seed * 16807) % 2147483647) / 2147483647); }
+// 글자 폭 어림 (em 단위): 한글 1, 영문 대문자 0.7, 숫자 0.62
+function textEm(t) {
+  let w = 0;
+  for (const ch of t) w += /[가-힣]/.test(ch) ? 1 : /[A-Z%]/.test(ch) ? 0.72 : /[0-9+]/.test(ch) ? 0.62 : /[!.,]/.test(ch) ? 0.32 : ch === ' ' ? 0.3 : 0.6;
+  return w;
+}
+const fitSize = (t, maxW, maxS) => Math.min(maxS, maxW / Math.max(1, textEm(t)));
+// 테두리 글씨(빨강 글자 + 흰 테 + 주황 테): 쇼카드 제목 스티커 느낌
+function stickerText(t, x, y, size, rot, opt = {}) {
+  const fam = opt.font || "'Jua', 'Black Han Sans', sans-serif";
+  const common = `x="${x}" y="${y}" font-size="${size.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${fam}" transform="rotate(${rot} ${x} ${y})" stroke-linejoin="round"`;
+  const o = opt.outer || EDGE, m = opt.mid || '#fff', f = opt.fill || RED;
+  return `<text ${common} fill="${o}" stroke="${o}" stroke-width="${(size * 0.34).toFixed(2)}">${esc(t)}</text>` +
+    `<text ${common} fill="${m}" stroke="${m}" stroke-width="${(size * 0.2).toFixed(2)}">${esc(t)}</text>` +
+    `<text ${common} fill="${f}">${esc(t)}</text>`;
+}
+// 구름 말풍선: 타원 둘레에 볼록한 호를 이어 붙이고 아래 왼쪽에 꼬리
+function cloudPath(cx, cy, rx, ry, n, seed, tail) {
+  const r = rng(seed), pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + (r() - 0.5) * 0.12;
+    const k = 1 + (r() - 0.5) * 0.06;
+    pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k, a]);
+  }
+  let d = `M${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], q = pts[(i + 1) % n];
+    const chord = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (tail && i === tail.i) {
+      d += ` L${tail.x} ${tail.y} L${q[0].toFixed(2)} ${q[1].toFixed(2)}`;
+    } else {
+      const rad = (chord / 2) * (1.02 + r() * 0.12);
+      d += ` A${rad.toFixed(2)} ${rad.toFixed(2)} 0 0 1 ${q[0].toFixed(2)} ${q[1].toFixed(2)}`;
+    }
+  }
+  return d + ' Z';
+}
+function centerContent(st, cx, cy, maxW, maxH) {
+  const name = (st.tName || '').trim();
+  let price = (st.tPrice || '').trim();
+  if (/^\d[\d,]*$/.test(price)) price = won(+price.replace(/,/g, '')) + '원';
+  if (!name && !price) return '';
+  const pen = "'Nanum Pen Script', 'Gaegu', cursive";
+  let out = '';
+  if (name && price) {
+    const ns = fitSize(name, maxW / 0.72, maxH * 0.5), ps = fitSize(price, maxW / 0.68, maxH * 0.82);
+    out += `<text x="${cx}" y="${cy - maxH * 0.27}" font-size="${ns.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${pen}" fill="${INK}">${esc(name)}</text>`;
+    out += `<text x="${cx}" y="${cy + maxH * 0.2}" font-size="${ps.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${pen}" fill="${RED}" stroke="${RED}" stroke-width="${(ps * 0.025).toFixed(2)}">${esc(price)}</text>`;
+  } else {
+    const t = name || price, sz = fitSize(t, maxW / 0.7, maxH * 1.05);
+    out += `<text x="${cx}" y="${cy}" font-size="${sz.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${pen}" fill="${price ? RED : INK}">${esc(t)}</text>`;
+  }
+  return out;
+}
+function bgFill(F, id, cx, cy) {
+  return `<defs><radialGradient id="${id}" cx="${(cx / W).toFixed(3)}" cy="${(cy / H).toFixed(3)}" r="0.65"><stop offset="0" stop-color="${F.glow}"/><stop offset="0.4" stop-color="${F.fill}"/><stop offset="1" stop-color="${F.fill}"/></radialGradient></defs>`;
+}
+function cardSVG(ph, st, idx) {
+  const F = fillOf(st.tFill);
+  const shape = st.tShape || ph.shape;
+  const id = 'popg' + (++uid);
+  const hasCenter = !!((st.tName || '').trim() || (st.tPrice || '').trim());
+  let body = '';
+  if (shape === 'cloud') {
+    const left = idx % 2 === 0;
+    const cx = W / 2, cy = 58, rx = 55, ry = 32;
+    const n = 15, seed = 31 + idx * 7;
+    // 꼬리: 아래 왼쪽(짝수)·아래 오른쪽(홀수)
+    const ti = left ? Math.round(n * 0.36) : Math.round(n * 0.1);
+    const tail = left ? { i: ti, x: 22, y: 98 } : { i: ti, x: 122, y: 98 };
+    const d = cloudPath(cx, cy, rx, ry, n, seed, tail);
+    body += bgFill(F, id, cx, cy) + `<path d="${d}" fill="url(#${id})" stroke="${EDGE}" stroke-width="3" stroke-linejoin="round"/>`;
+    const ts = fitSize(ph.t, 84, 19);
+    body += stickerText(ph.t, left ? cx - 14 : cx + 14, 19, ts, left ? -6 : 5);
+    body += centerContent(st, cx, cy + 3, 76, 40);
+  } else if (shape === 'burst') {
+    const cx = W / 2, cy = 52;
+    const pts = [], r = rng(97 + idx * 5), n = 22;
+    for (let i = 0; i < n * 2; i++) {
+      const a = (Math.PI * i) / n - Math.PI / 2, o = i % 2 === 0;
+      const k = o ? 1 + (r() - 0.5) * 0.08 : 0.8;
+      pts.push(`${(cx + Math.cos(a) * 66 * k).toFixed(2)},${(cy + Math.sin(a) * 47 * k).toFixed(2)}`);
+    }
+    body += bgFill(F, id, cx, cy) + `<polygon points="${pts.join(' ')}" fill="url(#${id})" stroke="${EDGE}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    if (ph.off) {
+      const big = hasCenter ? 30 : 40;
+      body += stickerText(ph.t, cx, hasCenter ? 34 : 44, big, -4, { font: "'Black Han Sans', 'Jua', sans-serif" });
+      body += stickerText('OFF', cx, hasCenter ? 58 : 74, hasCenter ? 13 : 17, -4, { font: "'Black Han Sans', 'Jua', sans-serif", fill: INK });
+      if (hasCenter) body += centerContent(st, cx, 78, 70, 20);
+    } else if (hasCenter) {
+      body += stickerText(ph.t, cx, 30, fitSize(ph.t, 84, 18), -4);
+      body += centerContent(st, cx, 63, 76, 34);
+    } else {
+      body += stickerText(ph.t, cx, cy, fitSize(ph.t, 96, 34), -5);
+    }
+  } else {
+    // 문자형: 글자 모양대로 오려 쓰는 스티커형. 바탕 없이 굵은 형광 테두리
+    const ty = hasCenter ? 34 : 50, size = fitSize(ph.t, 118, hasCenter ? 34 : 46);
+    const common = `x="${W / 2}" y="${ty}" font-size="${size.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="'Jua', 'Black Han Sans', sans-serif" transform="rotate(-4 ${W / 2} ${ty})" stroke-linejoin="round"`;
+    const neon = F.k === 'white' ? '#ffffff' : F.fill;
+    body += `<text ${common} fill="${EDGE}" stroke="${EDGE}" stroke-width="${(size * 0.5).toFixed(2)}">${esc(ph.t)}</text>`;
+    body += `<text ${common} fill="${neon}" stroke="${neon}" stroke-width="${(size * 0.36).toFixed(2)}">${esc(ph.t)}</text>`;
+    body += `<text ${common} fill="#fff" stroke="#fff" stroke-width="${(size * 0.16).toFixed(2)}">${esc(ph.t)}</text>`;
+    body += `<text ${common} fill="${RED}">${esc(ph.t)}</text>`;
+    if (hasCenter) body += centerContent(st, W / 2, 76, 110, 34);
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+function tplList(st) {
+  const list = PHRASES.map((p, i) => ({ ...p, id: 'p' + i, i }));
+  const c = (st.tCustom || '').trim();
+  if (c) list.unshift({ t: c, shape: 'cloud', id: 'custom', i: 0 });
+  return list;
+}
+function tplHTML(ph, st) { return `<div class="pop pop-land">${cardSVG(ph, st, ph.i)}</div>`; }
+
+// ---------- 화면 그리기 ----------
+function renderMain() { $('main-preview').innerHTML = mainPopHTML(S); }
+function renderTemplates() {
+  $('tpl-grid').innerHTML = tplList(S).map((ph) => `
+    <div class="tpl">
+      <div class="pop-frame" tabindex="0" role="button" aria-label="${esc(ph.t)} 쇼카드 인쇄 미리보기" data-tpl="${ph.id}">${tplHTML(ph, S)}</div>
+      <button type="button" class="btn ghost" data-tpl="${ph.id}">🖨️ ${esc(ph.off ? ph.t + ' OFF' : ph.t)}</button>
+    </div>`).join('');
+}
+function setPressed(groupId, v) { $(groupId).querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+function swatchButtons(groupId, withDefault) {
+  $(groupId).innerHTML = (withDefault ? '<button type="button" data-v="" style="--sw:conic-gradient(#e8262d 0 33%,#1560f0 0 66%,#0a9b5a 0)" aria-label="템플릿 기본색"></button>' : '') +
+    COLORS.map((c) => `<button type="button" data-v="${c.k}" style="--sw:${c.c}" aria-label="${c.n}"></button>`).join('');
+}
+function syncForm() {
+  $('f-name').value = S.name; $('f-sale').value = S.sale; $('f-reg').value = S.reg; $('f-unit').checked = S.unit; $('f-foot').value = S.foot; $('t-name').value = S.tName; $('t-price').value = S.tPrice; $('t-custom').value = S.tCustom;
+  setPressed('type-seg', S.type); setPressed('color-seg', S.color); setPressed('font-seg', S.font); setPressed('size-seg', S.size);
+  if (!PAPER[S.tSize] || !/^L/.test(S.tSize)) S.tSize = 'L2';
+  setPressed('tsize-seg', S.tSize); setPressed('tfill-seg', S.tFill); setPressed('tshape-seg', S.tShape);
+}
+function bindSeg(groupId, key, after) {
+  $(groupId).addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    S[key] = b.dataset.v; setPressed(groupId, S[key]); save(); after();
+  });
+}
+
+// ---------- 인쇄 ----------
+let pending = null;
+function sheetHTML(P, unit, scale, popHTML) {
+  const cols = P.popW < P.sheetW - 1 ? Math.round(P.sheetW / P.popW) : 1;
+  const rows = Math.ceil(P.n / cols);
+  // SVG 그라데이션 id가 화면의 다른 복사본과 겹치면 인쇄 때 색이 빠지므로 복사본마다 새 id
+  const pops = Array.from({ length: P.n }, (_, k) => `<div class="pop-frame" style="width:${(P.popW * scale).toFixed(3)}${unit};flex:none">${popHTML.replace(/popg(\d+)/g, `popg$1${unit}${k}`)}</div>`).join('');
+  // 자르는 선(미리보기에서만): 칸 사이 회색 선
+  const guide = unit === 'px' && P.n > 1
+    ? `;background:${cols > 1 ? 'linear-gradient(90deg,transparent calc(50% - 0.5px),#bbb 0 calc(50% + 0.5px),transparent 0)' : ''}${cols > 1 && rows > 1 ? ',' : ''}${rows > 1 ? 'linear-gradient(0deg,transparent calc(50% - 0.5px),#bbb 0 calc(50% + 0.5px),transparent 0)' : ''}`
+    : '';
+  return `<div class="sheet" style="width:${(P.sheetW * scale).toFixed(3)}${unit};height:${(P.sheetH * scale).toFixed(3)}${unit};flex-wrap:wrap;align-content:center;justify-content:center${guide}">${pops}</div>`;
+}
+function openPreview(popHTML, sizeKey) {
+  const P = PAPER[sizeKey];
+  pending = { popHTML, sizeKey };
+  const stageW = Math.min($('pv').clientWidth || 520, 520) - 68;
+  const maxH = window.innerHeight * 0.6;
+  const scale = Math.min(stageW / P.sheetW, maxH / P.sheetH);
+  $('pv-stage').innerHTML = sheetHTML(P, 'px', scale, popHTML);
+  $('pv-note').textContent = `${P.label} · 인쇄 창에서 "배경 그래픽" 켜기, 여백 "없음", 배율 "100%"를 확인하세요.`;
+  if (!$('pv').open) $('pv').showModal();
+}
+async function doPrint() {
+  if (!pending) return;
+  const P = PAPER[pending.sizeKey];
+  $('page-size').textContent = `@page { size: ${P.page}; margin: 0; }`;
+  $('print-area').innerHTML = sheetHTML(P, 'mm', 1, pending.popHTML);
+  await Promise.all([...$('print-area').querySelectorAll('img')].map((im) => (im.decode ? im.decode().catch(() => {}) : null)));
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  $('pv').close();
+  setTimeout(() => window.print(), 50);
+}
+
+// ---------- 사진 불러오기 ----------
+function loadImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => res(im); im.onerror = () => rej(new Error('사진을 열 수 없어요'));
+    im.src = url;
+  });
+}
+function toCanvas(img, maxSide) {
+  const s = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round((img.naturalWidth || img.width) * s); c.height = Math.round((img.naturalHeight || img.height) * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('스크립트를 불러오지 못했어요')); document.head.appendChild(s); });
+}
+
+// ---------- 쇼카드 글자 읽기 (Tesseract.js, 무료·브라우저 안) ----------
+let ocrWorker = null;
+async function getOcrWorker(onProg) {
+  if (ocrWorker) return ocrWorker;
+  if (!window.Tesseract) await loadScript(LIB.tesseract);
+  ocrWorker = await window.Tesseract.createWorker(['kor', 'eng'], 1, { logger: (m) => onProg && onProg(m) });
+  return ocrWorker;
+}
+function ocrInput(img, long) {
+  // 흑백 + 대비 늘리기. 긴 변 1400px 정도일 때 가장 잘 읽혔음(직접 테스트)
+  const w = img.naturalWidth, h = img.naturalHeight, s = long / Math.max(w, h);
+  const c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+  const id = g.getImageData(0, 0, c.width, c.height), d = id.data, hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) { const y = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; d[i] = y; hist[y]++; }
+  const n = d.length / 4, cut = n * 0.01; let lo = 0, hi = 255, acc = 0;
+  while (lo < 254 && (acc += hist[lo]) < cut) lo++;
+  acc = 0; while (hi > lo + 1 && (acc += hist[hi]) < cut) hi--;
+  const k = 255 / (hi - lo);
+  for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, (d[i] - lo) * k)); d[i] = d[i + 1] = d[i + 2] = v; }
+  g.putImageData(id, 0, 0);
+  return c;
+}
+function parseShowcard(text) {
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const flat = text.replace(/\s+/g, '');
+  const nums = [];
+  // 가격: "1,500"처럼 쉼표가 있는 숫자, 또는 바로 뒤에 "원"이 붙은 숫자만 (190ml·105g 같은 용량은 빼기)
+  const re = /(\d{1,3}(?:[,.] ?\d{3})+)|(\d{3,7})\s*원/g; let m;
+  while ((m = re.exec(text))) {
+    const v = parseInt((m[1] || m[2]).replace(/[,. ]/g, ''), 10);
+    if (v >= 100 && v <= 9999990 && v % 10 === 0 && !nums.includes(v)) nums.push(v);
+  }
+  let type = '';
+  if (/(^|[^\d])1[+十＋]1(?!\d)/.test(flat)) type = '1+1';
+  else if (/(^|[^\d])2[+十＋]1(?!\d)/.test(flat)) type = '2+1';
+  else if (/할인|세일|SALE|\d%/i.test(flat) || nums.length >= 2) type = '할인';
+  const hangul = (s) => (s.match(/[가-힣]/g) || []).length;
+  const skip = /(\d,\d{3}|개당|행사|기간|증정|\d\s*원)/;
+  let name = '', best = 0;
+  for (const l of lines) {
+    if (skip.test(l)) continue;
+    const k = hangul(l);
+    if (k >= 3 && k > best) {
+      best = k;
+      // 한글이 없는 앞뒤 찌꺼기는 버리고, 190ml 같은 용량 표기만 살림
+      const toks = l.replace(/[|_~=<>\[\]{}#!]/g, ' ').split(/\s+/).filter(Boolean);
+      while (toks.length && !hangul(toks[0])) toks.shift();
+      while (toks.length && !hangul(toks[toks.length - 1]) && !/^\d+(\.\d+)?(ml|mL|ML|l|L|g|G|kg|KG|개입)$/.test(toks[toks.length - 1])) toks.pop();
+      name = toks.join(' ');
+    }
+  }
+  return { type, name, nums };
+}
+async function handleCardFile(file) {
+  const prog = $('ocr-prog'); prog.classList.remove('err');
+  let img;
+  try { img = await loadImage(file); } catch (e) { prog.textContent = e.message; prog.classList.add('err'); return; }
+  setPickerSource(img);
+  prog.textContent = '글자 읽는 중… 처음 한 번은 글자 데이터를 받느라 30초쯤 걸릴 수 있어요.';
+  try {
+    const w = await getOcrWorker((m) => {
+      if (m.status === 'recognizing text') prog.textContent = `글자 읽는 중… ${Math.round(m.progress * 100)}%`;
+      else if (/load|init/i.test(m.status)) prog.textContent = '글자 인식 준비 중… (처음 한 번만)';
+    });
+    await w.setParameters({ tessedit_pageseg_mode: '11' }); // 흩어진 글자 찾기 모드
+    let text = (await w.recognize(ocrInput(img, 1400))).data.text || '';
+    let r = parseShowcard(text);
+    if (!r.type || !r.nums.length || !r.name) {
+      prog.textContent = '한 번 더 읽는 중…';
+      text += '\n' + ((await w.recognize(ocrInput(img, 900))).data.text || '');
+      const r2 = parseShowcard(text);
+      r = { type: r.type || r2.type, name: r.name || r2.name, nums: [...new Set([...r.nums, ...r2.nums])] };
+    }
+    $('ocr-raw').textContent = text.trim() || '(읽은 글자 없음)';
+    const filled = [];
+    if (r.type) { S.type = r.type; filled.push('행사 종류'); }
+    if (r.name) { S.name = r.name; filled.push('상품명'); }
+    if (r.nums.length) {
+      if (r.type === '할인' && r.nums.length >= 2) { S.sale = String(Math.min(...r.nums)); S.reg = String(Math.max(...r.nums)); }
+      else { S.sale = String(r.nums[0]); }
+      filled.push('가격');
+    }
+    save(); syncForm(); renderMain();
+    $('num-chips').innerHTML = r.nums.length
+      ? '읽은 숫자 · 눌러서 넣기: ' + r.nums.map((v) => `<button type="button" class="chip" data-num="${v}" data-to="sale">${won(v)} → 행사가</button><button type="button" class="tool-btn" data-num="${v}" data-to="reg">→ 정상가</button>`).join(' ')
+      : '가격 숫자는 읽지 못했어요. 직접 넣어 주세요.';
+    $('ocr-out').hidden = false;
+    prog.textContent = filled.length ? `${filled.join(', ')}을(를) 채웠어요. 틀린 곳은 고쳐 주세요.` : '글자를 거의 읽지 못했어요. 직접 입력해 주세요.';
+    $('picker-wrap').hidden = false;
+  } catch (e) {
+    console.error(e);
+    prog.textContent = '글자 읽기에 실패했어요. 인터넷 연결을 확인하거나 직접 입력해 주세요.'; prog.classList.add('err');
+  }
+}
+
+// ---------- 상품 고르기(네모) ----------
+let srcImg = null, selR = null; // selR: 원본 사진 기준 비율(0~1)
+function setPickerSource(img) {
+  srcImg = img;
+  const cv = $('picker-canvas'), c = toCanvas(img, 1200);
+  cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0);
+  selR = null; drawSel(); $('picker-wrap').hidden = false;
+}
+function drawSel() {
+  const el = $('sel');
+  if (!selR) { el.hidden = true; return; }
+  el.hidden = false;
+  Object.assign(el.style, { left: selR.x * 100 + '%', top: selR.y * 100 + '%', width: selR.w * 100 + '%', height: selR.h * 100 + '%' });
+}
+(function bindPicker() {
+  const pk = $('picker'); let start = null;
+  const pos = (e) => { const r = pk.getBoundingClientRect(); return { x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)) }; };
+  pk.addEventListener('pointerdown', (e) => { if (!srcImg) return; pk.setPointerCapture(e.pointerId); start = pos(e); selR = { x: start.x, y: start.y, w: 0, h: 0 }; drawSel(); });
+  pk.addEventListener('pointermove', (e) => { if (!start) return; const p = pos(e); selR = { x: Math.min(start.x, p.x), y: Math.min(start.y, p.y), w: Math.abs(p.x - start.x), h: Math.abs(p.y - start.y) }; drawSel(); });
+  const end = () => { if (start && selR && (selR.w < 0.03 || selR.h < 0.03)) selR = null; start = null; drawSel(); };
+  pk.addEventListener('pointerup', end); pk.addEventListener('pointercancel', end);
+})();
+function cropCanvas(maxSide) {
+  const W = srcImg.naturalWidth, H = srcImg.naturalHeight, r = selR || { x: 0, y: 0, w: 1, h: 1 };
+  const sx = r.x * W, sy = r.y * H, sw = r.w * W, sh = r.h * H;
+  const s = Math.min(1, maxSide / Math.max(sw, sh));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(sw * s)); c.height = Math.max(1, Math.round(sh * s));
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(srcImg, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+function trimTransparent(img) {
+  const c = toCanvas(img, 1200), g = c.getContext('2d');
+  const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+  // 반투명하게 남은 배경을 줄이고 가장자리를 또렷하게: 투명도 0.3 아래는 지우고 0.7 위는 꽉 채움
+  for (let i = 3; i < d.length; i += 4) d[i] = Math.max(0, Math.min(255, (d[i] - 77) * 255 / 102));
+  g.putImageData(id, 0, 0);
+  let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return null;
+  const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.03);
+  x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(c.width - 1, x1 + pad); y1 = Math.min(c.height - 1, y1 + pad);
+  const o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  return o.toDataURL('image/png');
+}
+function setProduct(url) {
+  productImg = url; $('cut-img').src = url || ''; $('cut-out').hidden = !url; renderMain();
+}
+
+// ---------- 자동 누끼 (@imgly/background-removal, 무료·브라우저 안) ----------
+let bgMod = null;
+async function autoCut() {
+  if (!srcImg) return;
+  const prog = $('cut-prog'); prog.classList.remove('err');
+  const btns = [$('btn-cut'), $('btn-crop')]; btns.forEach((b) => (b.disabled = true));
+  try {
+    prog.textContent = '누끼 준비 중… 처음 한 번은 모델 파일(약 55MB)을 받느라 1분 넘게 걸릴 수 있어요.';
+    if (!bgMod) bgMod = await import(LIB.bgRemoval);
+    const blob = await new Promise((r) => cropCanvas(1024).toBlob(r, 'image/png'));
+    const t0 = performance.now();
+    const out = await bgMod.removeBackground(blob, {
+      model: 'small',
+      progress: (key, cur, total) => {
+        if (/fetch/.test(key) && total) prog.textContent = `모델 받는 중… ${Math.round((cur / total) * 100)}%`;
+        else if (/compute/.test(key)) prog.textContent = '배경 지우는 중…';
+      },
+    });
+    const img = await loadImage(out);
+    const url = trimTransparent(img);
+    if (!url) { prog.textContent = '상품을 찾지 못했어요. 상품 부분만 다시 골라 보거나 "배경 그대로 쓰기"를 눌러 주세요.'; prog.classList.add('err'); return; }
+    setProduct(url);
+    prog.textContent = `누끼 완료 (${((performance.now() - t0) / 1000).toFixed(1)}초). 가장자리가 어색하면 "배경 그대로 쓰기"를 눌러 주세요.`;
+  } catch (e) {
+    console.error(e);
+    prog.textContent = '자동 누끼에 실패했어요. 인터넷 연결을 확인하거나 "배경 그대로 쓰기"를 눌러 주세요.'; prog.classList.add('err');
+  } finally { btns.forEach((b) => (b.disabled = false)); }
+}
+
+// ---------- 이벤트 연결 ----------
+swatchButtons('color-seg', false);
+$('tfill-seg').innerHTML = FILLS.map((f) => `<button type="button" data-v="${f.k}"><span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${f.fill};border:2px solid ${EDGE};vertical-align:-2px;margin-right:6px"></span>${f.n}</button>`).join('');
+syncForm(); renderMain(); renderTemplates();
+bindSeg('type-seg', 'type', renderMain);
+bindSeg('color-seg', 'color', renderMain);
+bindSeg('font-seg', 'font', renderMain);
+bindSeg('size-seg', 'size', () => {});
+bindSeg('tsize-seg', 'tSize', () => {});
+bindSeg('tfill-seg', 'tFill', renderTemplates);
+bindSeg('tshape-seg', 'tShape', renderTemplates);
+[['f-name', 'name'], ['f-sale', 'sale'], ['f-reg', 'reg'], ['f-foot', 'foot']].forEach(([id, k]) => $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); renderMain(); }));
+$('f-unit').addEventListener('change', (e) => { S.unit = e.target.checked; save(); renderMain(); });
+[['t-name', 'tName'], ['t-price', 'tPrice'], ['t-custom', 'tCustom']].forEach(([id, k]) => $(id).addEventListener('input', (e) => { S[k] = e.target.value; save(); renderTemplates(); }));
+$('btn-reset').addEventListener('click', () => { const keep = { tFill: S.tFill, tShape: S.tShape, tName: S.tName, tPrice: S.tPrice, tCustom: S.tCustom, tSize: S.tSize }; S = { ...DEF, ...keep }; save(); syncForm(); setProduct(null); renderMain(); });
+$('num-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-num]'); if (!b) return; S[b.dataset.to] = b.dataset.num; save(); syncForm(); renderMain(); });
+$('card-file').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) handleCardFile(f); e.target.value = ''; });
+$('prod-file').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { setPickerSource(await loadImage(f)); autoCut(); } catch (err) { $('cut-prog').textContent = err.message; }
+});
+$('btn-cut').addEventListener('click', autoCut);
+$('btn-crop').addEventListener('click', () => { if (srcImg) { setProduct(cropCanvas(1200).toDataURL('image/jpeg', 0.92)); $('cut-prog').textContent = '고른 부분을 배경 그대로 넣었어요.'; } });
+$('btn-all').addEventListener('click', () => { selR = null; drawSel(); });
+$('btn-noimg').addEventListener('click', () => setProduct(null));
+$('btn-print-main').addEventListener('click', () => openPreview(mainPopHTML(S), S.size));
+$('tpl-grid').addEventListener('click', (e) => { const el = e.target.closest('[data-tpl]'); if (!el) return; const ph = tplList(S).find((t) => t.id === el.dataset.tpl); if (ph) openPreview(tplHTML(ph, S), S.tSize); });
+$('tpl-grid').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pop-frame[data-tpl]')) { e.preventDefault(); e.target.click(); } });
+$('pv-close').addEventListener('click', () => $('pv').close());
+$('pv-print').addEventListener('click', doPrint);
+window.addEventListener('afterprint', () => { $('print-area').innerHTML = ''; });
+})();
+</script>
+</body>
+</html>

@@ -298,10 +298,12 @@ nav.toc { border-bottom: 0; }
   <p>이 사이트는 회원가입이나 로그인이 없으며, <strong>운영자가 개인정보를 수집하거나 서버에 저장하지 않습니다.</strong></p>
   <h2>2. 계산기 입력값 저장</h2>
   <p>계산기에 넣은 숫자(시급, 근무시간, 날짜 등)는 다시 방문했을 때 편하게 쓰도록 <strong>이용자 본인의 브라우저(localStorage)에만</strong> 저장됩니다. 이 값은 운영자에게 전송되지 않으며, 각 계산기의 "입력값 초기화" 버튼이나 브라우저의 사이트 데이터 삭제로 지울 수 있습니다.</p>
+  <p>행사 POP 만들기에 넣은 문구와 가격도 같은 방식으로 이용자의 브라우저에만 저장됩니다. 올린 사진은 저장하지 않습니다.</p>
   <h2>3. 외부 서비스</h2>
   <ul>
     <li><strong>GitHub Pages</strong>: 사이트를 제공하는 호스팅 서비스입니다. 접속 과정에서 IP 주소 등 접속 기록이 GitHub에 남을 수 있습니다.</li>
     <li><strong>Google Fonts</strong>: 글꼴을 불러오는 과정에서 접속 정보가 Google에 전달될 수 있습니다.</li>
+    <li><strong>jsDelivr, IMG.LY</strong>: 행사 POP 만들기에서 글자 인식 데이터와 배경 제거 모델 파일을 내려받는 곳입니다. 내려받는 과정에서 접속 정보가 전달될 수 있습니다. 올린 사진은 이용자의 브라우저 안에서만 처리되며 이 서비스들이나 운영자에게 전송되지 않습니다.</li>
     <li>위 서비스의 정보 처리는 각 회사의 개인정보처리방침을 따릅니다.</li>
   </ul>
   <h2>4. 광고</h2>
@@ -313,6 +315,7 @@ nav.toc { border-bottom: 0; }
 </section>
   <nav class="site-links" aria-label="사이트 정보">
     <a href="./">계산기</a>
+    <a href="pop.html">행사 POP 만들기</a>
     <a href="about.html">운영자 소개</a>
     <a href="privacy.html">개인정보처리방침</a>
     <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
