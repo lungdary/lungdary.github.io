@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>편의점 부가세 계산기와 신고 방법 (2026년) | 1기·2기 신고 일정, 성실신고확인 | 편의점 인건비 계산기</title>
+<meta name="description" content="편의점 사장님용 부가세 계산기입니다. 매출과 매입만 넣으면 예상 납부세액이 나옵니다. 1기·2기 확정신고와 예정고지 일정, 카드 매출세액공제 1.3%, 홈택스 신고 순서, 연 매출 15억원 이상 성실신고확인제도까지 국세청 자료로 쉽게 정리했습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: 한 열 문서형. 각 계산기는 입력 카드 + 영수증 모양 결과, 아래에 설명 글 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #fffdf7;
+  --fg: #1b2230;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --accent: #1d4ed8;
+  --accent-soft: #e6edfd;
+  --ok: #0f7a4a;
+  --ok-soft: #e3f4ec;
+  --warn: #a45a00;
+  --warn-soft: #fdf1e1;
+  --font-display: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+    --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+    --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+  --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+  --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { color: var(--muted); max-width: 62ch; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 0.8rem; letter-spacing: 0.02em; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+nav.toc {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; gap: 4px; overflow-x: auto; padding-block: 8px;
+}
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; font-size: 0.92rem; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+.field input[type="number"], .field input[type="date"] {
+  width: 100%; font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { flex: 1; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; font-family: var(--font-body); }
+.tool-btn { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.tool-btn:hover, .tool-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; }
+.check input { margin-top: 5px; accent-color: var(--accent); }
+/* 영수증 모양 결과 */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 20px 18px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.receipt .r-title { text-align: center; font-weight: 600; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--muted); }
+.receipt .r-line { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-line span:first-child { font-family: var(--font-body); }
+.receipt .r-line span:last-child { text-align: right; white-space: nowrap; }
+.receipt hr { border: 0; border-top: 1px dashed var(--line); margin: 6px 0; width: 100%; }
+.receipt .r-sub { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; font-size: 0.8rem; color: var(--muted); }
+.receipt .r-sub div { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-sub span:first-child { font-family: var(--font-body); }
+.receipt .r-total { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.15rem; gap: 12px; }
+.receipt .r-total span:first-child { font-family: var(--font-body); }
+.receipt .r-note { font-family: var(--font-body); font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.status { font-family: var(--font-body); font-size: 0.85rem; padding: 6px 10px; border-radius: 6px; line-height: 1.5; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+strong { font-weight: 700; }
+.explain strong, .faq strong { color: var(--fg); }
+mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+.key { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.key p { font-weight: 500; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { opacity: 0.9; outline: 2px solid var(--accent); outline-offset: 2px; }
+.explain { display: flex; flex-direction: column; gap: 12px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { font-weight: 600; font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; border-left: 4px solid var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { font-weight: 500; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details p { margin-top: 8px; color: var(--muted); }
+.faq { display: flex; flex-direction: column; gap: 8px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="design-b">
+/* 디자인 시안 덮어쓰기: 원본 style 뒤에 이 블록 하나만 추가하면 적용됩니다 */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; }
+nav.toc::-webkit-scrollbar { display: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 76px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.field input[type="number"], .field input[type="date"] { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; cursor: pointer; min-height: 34px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.6; cursor: pointer; }
+.check input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.receipt { display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums; min-width: 0; }
+.receipt .r-line, .receipt .r-total { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.receipt .r-line span:last-child, .receipt .r-total span:last-child { margin-left: auto; text-align: right; white-space: nowrap; }
+.receipt .r-line span:first-child, .receipt .r-total span:first-child, .receipt .r-title, .receipt .r-note, .status { font-family: var(--font-body); }
+.receipt hr { border: 0; margin: 6px 0; width: 100%; }
+.status { font-size: 0.85rem; padding: 7px 11px; line-height: 1.5; }
+strong { font-weight: 700; }
+.key { display: flex; flex-direction: column; gap: 6px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 0.95rem; min-height: 44px; }
+.explain { display: flex; flex-direction: column; gap: 14px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+details summary { cursor: pointer; }
+details p { margin-top: 8px; }
+.faq { display: flex; flex-direction: column; }
+.notice { display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* 시안 B · 생기: 파랑 띠 머리글, 노란 가격표 버튼, 진짜 영수증처럼 톱니 모양 결과. 둥글고 밝은 매장 느낌 */
+:root {
+  --bg: #eef4fd; --surface: #ffffff; --paper: #fffef9; --fg: #10213f; --muted: #52607e; --line: #d3dff0;
+  --accent: #1560f0; --accent-soft: #e0ebff; --on-accent: #ffffff;
+  --hero-a: #1560f0; --hero-b: #08a6bd; --on-hero: #ffffff; --on-hero-muted: #dbe8ff;
+  --pop: #ffd43b; --on-pop: #3a2c00; --mark: #ffe580; --key-bg: #fff8d8;
+  --ink: #0f1d36; --on-ink: #d8ff5c; --shadow: 0 1px 2px #10213f12, 0 10px 28px -14px #1560f055; --receipt-shadow: #10213f26;
+  --ok: #08815a; --ok-soft: #dcf4e9; --warn: #bd520a; --warn-soft: #ffecdc;
+  --font-display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans KR", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { padding-block: 0 80px; gap: 44px; }
+header {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-block: calc(env(safe-area-inset-top, 0px) + 44px) 52px;
+  color: var(--on-hero);
+  border-image: linear-gradient(120deg, var(--hero-a) 30%, var(--hero-b)) fill 0 / 0 / 0 100vmax;
+}
+h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 400; line-height: 1.15; color: var(--on-hero); }
+.lead { color: var(--on-hero-muted); font-size: 1.02rem; max-width: 54ch; }
+.badge { background: var(--pop); color: var(--on-pop); font-weight: 700; font-size: 0.82rem; padding: 4px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+nav.toc { background: var(--bg); gap: 8px; padding-block: 10px; margin-top: -30px; }
+nav.toc a { background: var(--surface); color: var(--fg); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; box-shadow: var(--shadow); }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+h2 { font-size: clamp(1.55rem, 5.5vw, 2rem); font-weight: 400; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 10px; height: 1.1em; border-radius: 4px; background: var(--pop); flex: none; }
+h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
+.card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+.field label { font-weight: 700; font-size: 0.92rem; }
+.field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
+.chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 20px 10px repeat-x; }
+.receipt .r-title { text-align: center; font-weight: 700; letter-spacing: 0.14em; font-size: 0.82rem; color: var(--muted); padding-bottom: 10px; margin-bottom: 4px; border-bottom: 2px dashed var(--line); }
+.receipt hr { border-top: 2px dashed var(--line); }
+.receipt .r-total { align-items: baseline; font-weight: 700; }
+.receipt .r-total span:last-child { font-size: 1.5rem; color: var(--accent); }
+.receipt .r-note { font-size: 0.78rem; color: var(--muted); line-height: 1.55; }
+.status { border-radius: 10px; font-weight: 500; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+mark { background: linear-gradient(transparent 50%, var(--mark) 50%); color: inherit; font-weight: 700; padding: 0 2px; }
+.key { background: var(--key-bg); border: 2px dashed var(--pop); border-radius: 16px; padding: 16px 18px; }
+.key p { font-weight: 700; }
+.key ol, .key ul { margin: 0; padding-left: 1.3em; }
+.formula { background: var(--ink); color: var(--on-ink); font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; padding: 14px 18px; border-radius: 14px; }
+.table-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
+table { font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+td.num { font-family: var(--font-mono); }
+.faq { gap: 10px; }
+details { background: var(--surface); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
+details[open] { outline: 2px solid var(--accent); outline-offset: -2px; }
+details summary { font-weight: 700; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+details p { color: var(--muted); }
+.btn-link { padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 2px dashed var(--line); padding-top: 24px; }
+nav.toc { border-bottom: 0; }
+.card, .receipt, .formula, details { border: 0; }
+.tool-btn { border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 5px 12px; min-height: 32px; }
+.tool-btn:hover, .tool-btn:focus-visible { background: var(--accent); color: var(--on-accent); }
+.site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
+.chip:hover, .chip:focus-visible { color: var(--on-pop); }
+</style>
+<style>
+.site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+.site-links a { color: var(--muted); }
+.site-links a:hover, .site-links a:focus-visible { color: var(--accent); }
+</style>
+<link rel="canonical" href="https://lungdary.github.io/storecal/bugase.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="편의점 부가세 계산기와 신고 방법 (2026년)">
+<meta property="og:description" content="매출·매입만 넣으면 예상 부가세가 나옵니다. 1기·2기 신고 일정, 카드 매출세액공제 1.3%, 홈택스 신고 순서, 성실신고확인제도까지 정리">
+<meta property="og:url" content="https://lungdary.github.io/storecal/bugase.html">
+<style>
+/* 글 페이지: 어르신도 읽기 쉽게 글자를 키우고 줄 간격을 넓힘 */
+.article { display: flex; flex-direction: column; gap: 48px; font-size: 1.125rem; line-height: 1.85; }
+.article .explain { max-width: 64ch; }
+.article h3 { font-size: 1.2rem; margin-top: 8px; }
+.article table { font-size: 1rem; }
+.article .small { font-size: 0.95rem; color: var(--muted); }
+.article details { font-size: 1.05rem; }
+.article details p { color: var(--fg); }
+header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
+.article .formula { white-space: normal; }
+.article td, .article th { white-space: nowrap; }
+.article table.multi td { white-space: normal; }
+.article table:not(.multi) th:not(:first-child) { text-align: right; }
+.article ol.steps li { margin-bottom: 8px; }
+/* 계산기 */
+.article .card { display: flex; flex-direction: column; gap: 16px; }
+.article .field label { font-size: 1.05rem; }
+.article .field .hint { font-size: 0.9rem; }
+.article .field .amount { font-size: 0.95rem; color: var(--accent); font-weight: 600; min-height: 1.4em; }
+.article .receipt { font-size: 1rem; }
+.article .receipt .r-note { font-size: 0.88rem; }
+@media (max-width: 480px) { .article th, .article td { padding: 10px 8px; } .article table { font-size: 0.95rem; } }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "편의점 부가세 신고는 1년에 몇 번 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "개인 일반과세자인 편의점은 확정신고를 1년에 두 번 합니다. 1기(1~6월)는 7월 25일까지, 2기(7~12월)는 다음 해 1월 25일까지입니다. 4월과 10월에는 신고 없이 예정고지서 금액만 냅니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "카드 매출세액공제는 얼마나 받을 수 있나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "2026년에는 카드·현금영수증 결제 금액(부가세 포함)의 1.3%를 1년에 1,000만원까지 빼 줍니다. 직전 연도 공급가액이 10억원을 넘는 개인사업자와 법인은 받을 수 없고, 낼 세금보다 많이 빼 주지는 않습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "2027년에도 카드 매출세액공제 1.3%가 유지되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "2026년 12월 2일 국회에서 1.3%와 연 1,000만원 한도를 2027년 12월 31일까지 연장하는 개정안이 통과됐습니다. 법이 공포되면 2027년에도 유지됩니다. 신고 전 국세청 안내로 다시 확인하세요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "예정고지서를 받았는데 꼭 내야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네, 고지서 금액을 기한까지 내야 합니다. 직전 6개월 납부세액의 절반이 고지되며, 이렇게 낸 금액은 확정신고 때 낼 세금에서 빠집니다. 장사가 크게 부진했다면 예정신고를 대신 할 수 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "부가세가 환급되는 경우도 있나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "매입세액이 매출세액보다 많으면 환급됩니다. 예를 들어 개점하면서 인테리어·설비를 많이 산 경우입니다. 다만 카드 매출세액공제는 낼 세금이 있을 때만 빼 주는 것이라 환급액을 늘려 주지는 않습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "성실신고확인 대상인지 어떻게 알 수 있나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "편의점은 소매업이라 1년(1~12월) 수입금액이 15억원 이상이면 대상입니다. 대상이면 다음 해 6월 30일까지 세무사 확인을 받은 종합소득세 신고서를 내야 합니다. 부가세가 아니라 종합소득세 제도입니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "이 계산기 결과대로 신고하면 되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "아닙니다. 이 계산기는 입력한 금액으로 계산한 예상치입니다. 실제 신고는 홈택스에서 불러온 자료와 공제 요건을 확인한 뒤 해야 하며, 어려우면 세무사나 국세청 상담센터(126)에 문의하세요."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge-row"><span class="badge">일반과세자 기준</span><span class="badge">2026년 세법 기준</span><span class="badge">2026년 12월 9일 확인</span></div>
+  <h1>편의점 부가세 계산기와 신고 방법, 성실신고확인제도까지</h1>
+  <p class="lead">편의점 사장님이 1년에 두 번 하는 부가세 신고를 쉽게 정리했습니다. 매출과 매입 금액만 넣으면 이번에 낼 세금을 미리 어림해 볼 수 있습니다. 내용은 국세청 신고 안내 자료로 확인했습니다.</p>
+</header>
+
+<nav class="toc" aria-label="글 목차">
+  <a href="#calc">부가세 계산기</a>
+  <a href="#how">계산 방법</a>
+  <a href="#schedule">신고 일정</a>
+  <a href="#prepare">준비물·홈택스 신고</a>
+  <a href="#seongsil">성실신고확인제도</a>
+  <a href="#faq">자주 묻는 질문</a>
+</nav>
+
+<article class="article">
+
+<section class="calc" id="calc">
+  <h2>편의점 부가세 계산기 (일반과세자)</h2>
+  <div class="calc-grid">
+    <form class="card" id="f-vat" onsubmit="return false">
+      <div class="field">
+        <label for="v-card">카드·현금영수증 매출 (부가세 포함)</label>
+        <input type="number" id="v-card" value="270000000" min="0" step="10000" inputmode="numeric">
+        <span class="amount" id="v-card-k"></span>
+        <span class="hint">6개월 동안 신용카드·체크카드·간편결제·현금영수증으로 받은 매출입니다. 부가세가 없는 면세 상품 매출은 빼고 넣으세요.</span>
+      </div>
+      <div class="field">
+        <label for="v-cash">그 밖의 매출 (부가세 포함)</label>
+        <input type="number" id="v-cash" value="30000000" min="0" step="10000" inputmode="numeric">
+        <span class="amount" id="v-cash-k"></span>
+        <span class="hint">현금영수증을 발급하지 않은 현금 매출 등입니다. 면세 상품 매출은 빼세요.</span>
+      </div>
+      <div class="field">
+        <label for="v-buy-tax">세금계산서로 받은 매입 (부가세 포함)</label>
+        <input type="number" id="v-buy-tax" value="240000000" min="0" step="10000" inputmode="numeric">
+        <span class="amount" id="v-buy-tax-k"></span>
+        <span class="hint">상품 매입, 임차료, 관리비 등 세금계산서를 받은 금액의 합계(공급가액 + 세액)입니다.</span>
+      </div>
+      <div class="field">
+        <label for="v-buy-card">사업용 카드·현금영수증(지출증빙) 매입 (부가세 포함)</label>
+        <input type="number" id="v-buy-card" value="0" min="0" step="10000" inputmode="numeric">
+        <span class="amount" id="v-buy-card-k"></span>
+        <span class="hint">세금계산서를 따로 받지 않은 사업 관련 구입분입니다. 개인 용도, 접대비, 면세 상품 매입은 빼세요.</span>
+      </div>
+      <div class="field">
+        <label for="v-pre">예정고지로 이미 낸 세금</label>
+        <input type="number" id="v-pre" value="0" min="0" step="1000" inputmode="numeric">
+        <span class="amount" id="v-pre-k"></span>
+        <span class="hint">4월이나 10월에 고지서로 낸 금액입니다. 없으면 0을 넣으세요.</span>
+      </div>
+      <label class="check"><input type="checkbox" id="v-small" checked> 작년 공급가액(부가세 뺀 과세 매출)이 10억원 이하예요 (카드 매출세액공제 대상)</label>
+      <label class="check"><input type="checkbox" id="v-efile" checked> 홈택스에서 직접 전자신고할 거예요 (5,000원 공제)</label>
+    </form>
+    <div class="receipt" aria-live="polite">
+      <div class="r-title">부가세 예상 계산 결과</div>
+      <div id="v-status"></div>
+      <div class="r-line"><span>① 매출세액</span><span id="v-out">-</span></div>
+      <div class="r-line"><span>② 매입세액</span><span id="v-in">-</span></div>
+      <div class="r-line"><span>③ 납부세액 (① − ②)</span><span id="v-diff">-</span></div>
+      <div class="r-line"><span>④ 카드 매출세액공제</span><span id="v-cardcr">-</span></div>
+      <div class="r-line"><span>⑤ 전자신고 세액공제</span><span id="v-efcr">-</span></div>
+      <div class="r-line"><span>⑥ 예정고지로 낸 세금</span><span id="v-precr">-</span></div>
+      <hr>
+      <div class="r-total"><span id="v-total-label">이번에 낼 세금 (예상)</span><span id="v-total">-</span></div>
+      <div class="r-note">이 결과는 입력한 금액으로 계산한 <strong>예상치</strong>이며 실제 신고를 대신하지 않습니다. 매입세액이 공제되는지, 면세 매출이 섞였는지, 가산세·다른 공제가 있는지에 따라 실제 세액은 달라집니다. 정확한 금액은 홈택스 신고 화면이나 세무사에게 확인하세요.</div>
+    </div>
+  </div>
+  <div class="explain">
+    <p class="small">기본으로 들어 있는 숫자는 예시입니다. 6개월 과세 매출 3억원(카드 2억 7천만원), 세금계산서 매입 2억 4천만원이라면 예상 납부세액은 약 <strong>194만원</strong>입니다. 카드 매출세액공제(351만원)가 큰 몫을 합니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="how">
+  <h2>부가세는 이렇게 계산해요</h2>
+  <div class="explain">
+    <div class="key">
+      <p>부가세 = 손님에게 받아 둔 세금(매출세액) − 물건 살 때 낸 세금(매입세액) − 각종 공제</p>
+    </div>
+    <p>편의점은 손님에게 물건값과 함께 부가세 10%를 받습니다. 물건을 들여올 때도 본사·거래처에 부가세를 냅니다. 그 차이를 6개월마다 나라에 내는 것이 부가세 신고입니다.</p>
+    <div class="formula">매출세액 = 과세 매출(부가세 포함) × 10/110<br>매입세액 = 공제되는 매입(부가세 포함) × 10/110</div>
+    <h3>1. 매입세액을 공제받으려면</h3>
+    <ul>
+      <li><strong>세금계산서</strong>를 받은 매입, 그리고 <strong>사업용 신용카드 매출전표·지출증빙 현금영수증</strong>을 받은 매입이 공제됩니다.</li>
+      <li>사업과 관계없는 지출, 접대비, 경차가 아닌 승용차 관련 비용, 면세 상품을 사면서 낸 세금은 <strong>공제되지 않습니다.</strong></li>
+      <li>세금계산서를 안 받았거나 내용이 틀리면 공제받지 못할 수 있습니다.</li>
+    </ul>
+    <h3>2. 카드 매출세액공제 (신용카드 등 발행세액공제)</h3>
+    <p>소매업처럼 손님에게 직접 파는 개인사업자가 카드·현금영수증으로 판 금액의 일부를 세금에서 빼 주는 제도입니다. 편의점 사장님에게 가장 큰 공제입니다.</p>
+    <div class="table-wrap">
+      <table class="multi">
+        <thead><tr><th>항목</th><th>내용 (2026년)</th></tr></thead>
+        <tbody>
+          <tr><td>공제율</td><td>카드·현금영수증 결제 금액(부가세 포함)의 <strong>1.3%</strong></td></tr>
+          <tr><td>한도</td><td><strong>1년에 1,000만원</strong> (1기와 2기를 합쳐서)</td></tr>
+          <tr><td>대상</td><td>소매업·음식점업 등 개인 일반과세자. <strong>직전 연도 공급가액이 10억원을 넘으면 제외</strong>, 법인도 제외</td></tr>
+          <tr><td>주의</td><td>낼 세금(납부세액)보다 많이 빼 주지는 않습니다. 남는 공제는 돌려받지 못합니다.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small"><strong>2027년은?</strong> 국세청 2026년 1기 신고 안내에는 "2027년 1월 1일 공급분부터 1%로 단일화"라고 되어 있었습니다. 그런데 2026년 12월 2일 국회 본회의에서 <strong>1.3%·연 1,000만원 한도를 2027년 12월 31일까지 1년 연장</strong>하는 부가가치세법 개정안이 통과됐습니다. 이 글을 쓰는 날(12월 9일) 기준으로 공포 여부는 확인하지 못했습니다. 2027년 신고 때 국세청 안내를 다시 확인하세요.</p>
+    <h3>3. 전자신고 세액공제</h3>
+    <p>사장님이 홈택스에서 <strong>직접</strong> 전자신고하면 확정신고 때 <strong>5,000원</strong>을 빼 줍니다(국세청 2026년 1기 확정신고 안내 기준).</p>
+    <h3>4. 예정고지로 낸 세금 빼기</h3>
+    <p>4월·10월에 예정고지서로 낸 세금은 7월·1월 확정신고 때 내야 할 세금에서 뺍니다. 이미 낸 돈을 한 번 더 내는 것이 아닙니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="schedule">
+  <h2>편의점 부가세 신고 일정 (1기·2기, 예정고지)</h2>
+  <div class="explain">
+    <p>편의점 같은 <strong>개인 일반과세자</strong>는 1년을 두 번(1기·2기)으로 나눠 신고합니다. 그 사이 4월과 10월에는 세무서가 보내는 <strong>예정고지서</strong>로 세금을 미리 냅니다.</p>
+    <div class="table-wrap">
+      <table class="multi">
+        <thead><tr><th>시기</th><th>할 일</th><th>대상 기간</th></tr></thead>
+        <tbody>
+          <tr><td>4월 25일까지</td><td><strong>예정고지 납부</strong> (신고 없이 고지서 금액만 납부)</td><td>1월~3월</td></tr>
+          <tr><td>7월 25일까지</td><td><strong>1기 확정신고·납부</strong></td><td>1월~6월</td></tr>
+          <tr><td>10월 25일까지</td><td><strong>예정고지 납부</strong></td><td>7월~9월</td></tr>
+          <tr><td>다음 해<br>1월 25일까지</td><td><strong>2기 확정신고·납부</strong></td><td>7월~12월</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>기한 날이 토요일·일요일·공휴일이면 그다음 평일까지입니다. 그래서 2026년에는 1기 확정신고가 <strong>7월 27일</strong>, 10월 예정고지 납부가 <strong>10월 26일</strong>까지였습니다. <strong>2026년 2기 확정신고는 2027년 1월 25일(월)까지</strong>입니다.</p>
+    <h3>예정고지, 이것만 알면 돼요</h3>
+    <ul>
+      <li>고지 금액은 <strong>직전 6개월 납부세액의 절반</strong>입니다.</li>
+      <li>고지할 금액이 <strong>50만원 미만</strong>이면 고지서가 나오지 않고, 확정신고 때 한꺼번에 냅니다.</li>
+      <li>장사가 크게 안 됐거나(사업 부진) 환급을 빨리 받고 싶으면 고지서 대신 <strong>예정신고</strong>를 할 수 있고, 이때 고지는 취소됩니다.</li>
+    </ul>
+    <p class="small">간이과세자는 1년에 한 번(다음 해 1월) 신고합니다. 이 글은 일반과세자 기준입니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="prepare">
+  <h2>부가세 신고 준비물과 홈택스 신고 순서</h2>
+  <div class="explain">
+    <h3>신고 전에 챙길 것</h3>
+    <ul>
+      <li><strong>매출 자료</strong>: 카드·현금영수증 매출은 홈택스에서 조회됩니다. 그 밖의 현금 매출, 면세 상품 매출은 POS 기록으로 따로 확인하세요.</li>
+      <li><strong>세금계산서</strong>: 전자세금계산서는 홈택스에 자동으로 모입니다. 종이 세금계산서는 직접 모아 두세요.</li>
+      <li><strong>사업용 카드 사용 내역</strong>: 사업용 신용카드를 홈택스에 등록해 두면 사용 내역을 불러올 수 있습니다.</li>
+      <li><strong>지출증빙 현금영수증</strong>: 사업자 번호로 받은 현금영수증입니다.</li>
+      <li><strong>예정고지 납부 내역</strong>: 4월·10월에 낸 금액입니다.</li>
+    </ul>
+    <h3>홈택스 신고 순서</h3>
+    <ol class="steps">
+      <li>홈택스(hometax.go.kr)에 공동인증서나 간편인증으로 로그인합니다.</li>
+      <li><strong>세금신고 → 부가가치세 신고</strong>로 들어가 일반과세자 정기신고(확정신고)를 고릅니다.</li>
+      <li>사업자 정보를 확인하고, 홈택스가 불러온 <strong>카드·현금영수증 매출과 전자세금계산서</strong>를 확인합니다.</li>
+      <li>빠진 매출(현금 매출 등)과 매입(종이 세금계산서, 사업용 카드 매입)을 직접 넣습니다. 면세 매출이 있으면 면세 칸에 따로 적습니다.</li>
+      <li><strong>신용카드 매출전표 등 발행공제</strong>, 예정고지세액이 들어갔는지 확인합니다.</li>
+      <li>신고서를 제출하고, 홈택스·인터넷뱅킹·가상계좌 등으로 기한 안에 납부합니다.</li>
+    </ol>
+    <p class="small">홈택스 화면의 메뉴 이름은 개편에 따라 조금씩 바뀔 수 있습니다. 신고 기간 중 홈택스 전자신고는 오전 6시부터 다음 날 새벽 1시까지 됩니다(마감일은 밤 12시까지). 매출·매입이 하나도 없는 사업자만 ARS(1544-9944)로 간편 신고할 수 있습니다.</p>
+    <h3>기한을 놓쳤다면</h3>
+    <ul>
+      <li>기한이 지나도 <strong>기한 후 신고</strong>를 할 수 있습니다. 기한이 지나고 <strong>1개월 안에</strong> 신고하면 무신고 가산세의 50%를 줄여 줍니다.</li>
+      <li>재난이나 사업의 큰 손실 같은 사유가 있으면 기한 3일 전까지 <strong>납부기한 연장</strong>을 신청할 수 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="calc" id="seongsil">
+  <h2>성실신고확인제도, 편의점 사장님은 연 매출 15억원부터</h2>
+  <div class="explain">
+    <div class="key">
+      <p>성실신고확인제도는 부가세가 아니라 <strong>종합소득세</strong> 제도입니다. 매년 5월 종합소득세 신고 때 해당되는지 따집니다.</p>
+    </div>
+    <p>1년 수입금액(매출)이 업종별 기준 이상인 개인사업자는 종합소득세를 신고할 때 <strong>세무사 등에게 장부가 맞는지 확인을 받고 "성실신고확인서"를 함께 내야</strong> 합니다(소득세법 제70조의2).</p>
+    <div class="table-wrap">
+      <table class="multi">
+        <thead><tr><th>업종</th><th>해당 연도 수입금액 기준</th></tr></thead>
+        <tbody>
+          <tr><td><strong>도매 및 소매업</strong>(편의점), 농업·임업·어업, 광업, 부동산매매업 등</td><td><strong>15억원 이상</strong></td></tr>
+          <tr><td>제조업, 숙박 및 음식점업, 건설업, 운수업 등</td><td>7억 5천만원 이상</td></tr>
+          <tr><td>부동산임대업, 서비스업 등</td><td>5억원 이상</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>편의점은 <strong>소매업</strong>이라 <strong>1년 수입금액 15억원 이상</strong>이면 대상입니다. 하루 평균 매출로 치면 약 411만원 정도입니다(15억 ÷ 365일).</li>
+      <li>그해(1월~12월) 수입금액으로 판단합니다. 2026년 매출이 15억원을 넘으면 2027년 종합소득세 신고 때 대상입니다.</li>
+      <li>여러 업종을 함께 하면 주된 업종 기준으로 환산해 합칩니다.</li>
+    </ul>
+    <h3>신고 기한</h3>
+    <p>일반 사업자는 5월 31일까지 종합소득세를 신고하지만, 성실신고확인 대상자는 <strong>6월 30일까지</strong>입니다. 2026년 소득분은 <strong>2027년 6월 30일(수)</strong>까지 신고·납부합니다.</p>
+    <h3>혜택</h3>
+    <ul>
+      <li>세무사에게 낸 <strong>확인 비용의 60%를 세금에서 빼 줍니다</strong>(한도 120만원).</li>
+      <li>요건을 갖추면 직장인처럼 <strong>의료비·교육비 세액공제</strong>를 받을 수 있습니다.</li>
+    </ul>
+    <h3>안 하면 생기는 불이익</h3>
+    <ul>
+      <li>확인서를 기한 안에 내지 않으면 <strong>가산세</strong>가 붙습니다. 사업소득에 대한 산출세액의 5%와 수입금액의 0.02% 중 <strong>큰 금액</strong>입니다.</li>
+      <li>세무조사 대상으로 뽑힐 수 있습니다.</li>
+    </ul>
+    <p class="small">매출이 15억원 근처라면 연말이 되기 전에 미리 세무사와 상의하는 것이 좋습니다. 확인 비용은 세무사마다 다릅니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="faq">
+  <h2>편의점 부가세 자주 묻는 질문</h2>
+  <div class="faq">
+    <details><summary>편의점 부가세 신고는 1년에 몇 번 하나요?</summary><p>개인 일반과세자인 편의점은 확정신고를 1년에 두 번 합니다. 1기(1~6월)는 7월 25일까지, 2기(7~12월)는 다음 해 1월 25일까지입니다. 4월과 10월에는 신고 없이 예정고지서 금액만 냅니다.</p></details>
+    <details><summary>카드 매출세액공제는 얼마나 받을 수 있나요?</summary><p>2026년에는 카드·현금영수증 결제 금액(부가세 포함)의 1.3%를 1년에 1,000만원까지 빼 줍니다. 직전 연도 공급가액이 10억원을 넘는 개인사업자와 법인은 받을 수 없고, 낼 세금보다 많이 빼 주지는 않습니다.</p></details>
+    <details><summary>2027년에도 카드 매출세액공제 1.3%가 유지되나요?</summary><p>2026년 12월 2일 국회에서 1.3%와 연 1,000만원 한도를 2027년 12월 31일까지 연장하는 개정안이 통과됐습니다. 법이 공포되면 2027년에도 유지됩니다. 신고 전 국세청 안내로 다시 확인하세요.</p></details>
+    <details><summary>예정고지서를 받았는데 꼭 내야 하나요?</summary><p>네, 고지서 금액을 기한까지 내야 합니다. 직전 6개월 납부세액의 절반이 고지되며, 이렇게 낸 금액은 확정신고 때 낼 세금에서 빠집니다. 장사가 크게 부진했다면 예정신고를 대신 할 수 있습니다.</p></details>
+    <details><summary>부가세가 환급되는 경우도 있나요?</summary><p>매입세액이 매출세액보다 많으면 환급됩니다. 예를 들어 개점하면서 인테리어·설비를 많이 산 경우입니다. 다만 카드 매출세액공제는 낼 세금이 있을 때만 빼 주는 것이라 환급액을 늘려 주지는 않습니다.</p></details>
+    <details><summary>성실신고확인 대상인지 어떻게 알 수 있나요?</summary><p>편의점은 소매업이라 1년(1~12월) 수입금액이 15억원 이상이면 대상입니다. 대상이면 다음 해 6월 30일까지 세무사 확인을 받은 종합소득세 신고서를 내야 합니다. 부가세가 아니라 종합소득세 제도입니다.</p></details>
+    <details><summary>이 계산기 결과대로 신고하면 되나요?</summary><p>아닙니다. 이 계산기는 입력한 금액으로 계산한 예상치입니다. 실제 신고는 홈택스에서 불러온 자료와 공제 요건을 확인한 뒤 해야 하며, 어려우면 세무사나 국세청 상담센터(126)에 문의하세요.</p></details>
+  </div>
+</section>
+
+<section class="calc" id="more">
+  <h2>함께 보면 좋은 글</h2>
+  <div class="explain">
+    <div class="btn-row">
+      <a class="btn-link" href="./">인건비 계산기</a>
+      <a class="btn-link ghost" href="juhyu.html">주휴수당 알아보기</a>
+      <a class="btn-link ghost" href="toejik.html">퇴직금 알아보기</a>
+      <a class="btn-link ghost" href="boheom.html">4대보험·두루누리 알아보기</a>
+    </div>
+  </div>
+</section>
+
+</article>
+
+<footer class="notice">
+  <p><strong>참고한 자료</strong></p>
+  <ul>
+    <li><a href="https://www.taxnet.co.kr/upload-file-domain/20267/2026%EB%85%84_1%EA%B8%B0_%ED%99%95%EC%A0%95_%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8_%EC%8B%A0%EA%B3%A0%EC%95%88%EB%82%B4_%EB%A7%A4%EB%89%B4%EC%96%BC_9df3ade0.pdf" target="_blank" rel="noopener">국세청 개인납세국 부가가치세과, 2026년 제1기 확정 부가가치세 신고안내 매뉴얼 (2026.6) — 신고기한, 예정고지 50만원 기준, 카드 발행세액공제 1.3%·연 1,000만원·10억원 기준, 전자신고세액공제 5,000원, 매입세액 불공제 항목</a></li>
+    <li><a href="https://www.sisamagazine.co.kr/article/1000000001360" target="_blank" rel="noopener">시사매거진, 부가가치세법 개정안 본회의 가결 — 신용카드 우대 세액공제 1.3%·연 1천만원, 2027.12.31까지 연장 (2026.12.5)</a></li>
+    <li><a href="https://www.asiatoday.co.kr/kn/view.php?key=20261203010001511" target="_blank" rel="noopener">아시아투데이, 신용카드 매출 세액공제 현행 유지 국회 통과 (2026.12.3)</a></li>
+    <li><a href="https://viva100.com/article/20261019501342" target="_blank" rel="noopener">브릿지경제, 10월 부가세 예정 신고·고지 납부 (2026년 기한 10월 26일, 2026.10.21)</a></li>
+    <li><a href="https://www.watax.kr/vat/credit-card-issuance-tax-credit" target="_blank" rel="noopener">세무법인청년들, 신용카드발행세액공제 — 납부할 세액 초과분은 없는 것으로 봄 (2026.5.24 검토)</a></li>
+    <li><a href="https://taxtimes.co.kr/news/article.html?no=275359" target="_blank" rel="noopener">한국세정신문, 성실신고확인대상자 종소세 신고 6월 30일까지, 업종별 기준·가산세 (2026.6.1)</a></li>
+    <li><a href="https://blog.apexacc.kr/compliant-filing/" target="_blank" rel="noopener">성실신고확인 대상자 기준·혜택 정리 (2026년판) — 확인비용 60%·한도 120만원, 의료비·교육비 세액공제</a></li>
+  </ul>
+  <p>이 글과 계산기는 참고용이며 세무 자문이 아닙니다. 실제 신고와 공제 여부는 홈택스, 국세청 상담센터(국번 없이 126), 세무사에게 확인하세요. 마지막 확인일: 2026년 12월 9일.</p>
+</footer>
+
+<script>
+(function () {
+  function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
+  function won(n) { return (n < 0 ? '-' : '') + Math.floor(Math.abs(n)).toLocaleString('ko-KR') + '원'; }
+  // 큰 금액을 "2억 7,000만원"처럼 읽기 쉽게
+  function korean(n) {
+    n = Math.floor(n); if (n <= 0) return '';
+    var eok = Math.floor(n / 1e8), man = Math.floor((n % 1e8) / 1e4), rest = n % 1e4, s = [];
+    if (eok) s.push(eok.toLocaleString('ko-KR') + '억');
+    if (man) s.push(man.toLocaleString('ko-KR') + '만');
+    if (rest) s.push(rest.toLocaleString('ko-KR'));
+    return '= ' + s.join(' ') + '원';
+  }
+  function set(id, t) { document.getElementById(id).textContent = t; }
+  var CARD_RATE = 0.013, CARD_LIMIT = 10000000, EFILE = 5000;
+
+  function calc() {
+    ['v-card', 'v-cash', 'v-buy-tax', 'v-buy-card', 'v-pre'].forEach(function (id) { set(id + '-k', korean(num(id))); });
+    var card = num('v-card'), sales = card + num('v-cash');
+    var out = Math.floor(sales * 10 / 110);
+    var inp = Math.floor((num('v-buy-tax') + num('v-buy-card')) * 10 / 110);
+    var diff = out - inp;
+    // 카드 발행세액공제: 1.3%, 연 1,000만원 한도, 납부세액을 넘지 않음
+    var cardCr = 0;
+    if (document.getElementById('v-small').checked && diff > 0) cardCr = Math.min(Math.floor(card * CARD_RATE), CARD_LIMIT, diff);
+    var efile = document.getElementById('v-efile').checked && (sales > 0 || inp > 0) ? EFILE : 0;
+    var pre = num('v-pre');
+    var total = diff - cardCr - efile - pre;
+    set('v-out', won(out)); set('v-in', won(inp)); set('v-diff', won(diff));
+    set('v-cardcr', cardCr ? '-' + won(cardCr) : '0원');
+    set('v-efcr', efile ? '-' + won(efile) : '0원');
+    set('v-precr', pre ? '-' + won(pre) : '0원');
+    var st = document.getElementById('v-status');
+    if (total >= 0) {
+      set('v-total-label', '이번에 낼 세금 (예상)'); set('v-total', won(total));
+      st.className = 'status ok'; st.textContent = '기한 안에 홈택스 등으로 납부하세요.';
+    } else {
+      set('v-total-label', '돌려받을 세금 (예상)'); set('v-total', won(-total));
+      st.className = 'status ok'; st.textContent = '매입세액이 더 많거나 이미 낸 세금이 많아 환급이 예상돼요.';
+    }
+    if (document.getElementById('v-small').checked && Math.floor(card * CARD_RATE) > CARD_LIMIT) {
+      st.className = 'status no'; st.textContent = '카드 매출세액공제는 1년에 1,000만원까지예요. 1기에 이미 받았다면 2기에는 남은 한도만큼만 받을 수 있어요.';
+    }
+  }
+  document.getElementById('f-vat').addEventListener('input', calc);
+  calc();
+})();
+</script>
+  <nav class="site-links" aria-label="사이트 정보">
+    <a href="./">계산기</a>
+    <a href="pop.html">행사 POP 만들기</a>
+    <a href="juhyu.html">주휴수당 알아보기</a>
+    <a href="toejik.html">퇴직금 알아보기</a>
+    <a href="boheom.html">4대보험·두루누리 알아보기</a>
+    <a href="bugase.html">부가세 계산·신고 알아보기</a>
+    <a href="about.html">운영자 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
+  </nav>
+</div>
+</body>
+</html>
