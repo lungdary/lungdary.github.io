@@ -314,7 +314,8 @@ nav.toc { border-bottom: 0; }
 .upload small { font-weight: 500; color: var(--muted); }
 .upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
 .upload:focus-within { outline: 3px solid var(--pop); outline-offset: 2px; }
-.prog { font-size: 0.88rem; color: var(--muted); min-height: 1.4em; }
+.prog { font-size: 0.88rem; color: var(--muted); }
+.prog:empty { display: none; }
 .prog.err { color: var(--warn); font-weight: 700; }
 .picker { position: relative; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 12px; overflow: hidden; background: var(--bg); line-height: 0; }
 .picker canvas { width: 100%; height: auto; display: block; }
@@ -325,6 +326,24 @@ nav.toc { border-bottom: 0; }
 .ocr-raw { white-space: pre-wrap; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
 .sticky-preview { position: sticky; top: 70px; display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 720px) { .sticky-preview { position: static; } }
+/* 휴대폰: 아래에 붙는 작은 미리보기 막대 */
+.dock { display: none; }
+@media (max-width: 720px) {
+  body.pop-page { font-size: 17px; }
+  .field label { font-size: 1rem; }
+  .field input[type="text"], .field input[type="number"], .field select { min-height: 50px; font-size: 1.05rem; }
+  .seg button { min-height: 46px; font-size: 1rem; padding: 8px 16px; }
+  .swatches button { width: 46px; height: 46px; }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 10px max(14px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--surface); box-shadow: 0 -6px 24px #10213f33; transition: transform 0.2s; }
+  .dock.off { transform: translateY(110%); }
+  .dock .pop-frame { width: 66px; flex: none; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+  .dock-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+  .dock-txt b { font-size: 1rem; }
+  .dock-txt span { font-size: 0.82rem; color: var(--muted); }
+  .dock .btn { flex: none; }
+  body.pop-page .wrap { padding-bottom: 150px; }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: reduce) { .dock { transition: none; } }
 .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
 @media (max-width: 520px) { .tpl-grid { grid-template-columns: 1fr 1fr; gap: 12px; } .tpl .btn { font-size: 0.78rem; padding: 6px 8px; } }
 .tpl { display: flex; flex-direction: column; gap: 8px; }
@@ -391,7 +410,7 @@ dialog.pv::backdrop { background: #0a1222b3; }
 </style>
 <style id="page-size"></style>
 </head>
-<body>
+<body class="pop-page">
 <div class="wrap">
 <header>
   <div class="badge-row"><span class="badge">무료</span><span class="badge">회원가입 없음</span><span class="badge">사진은 내 폰 안에서만 처리</span></div>
@@ -471,7 +490,7 @@ dialog.pv::backdrop { background: #0a1222b3; }
           </div>
           <div class="field">
             <label for="f-reg">정상가 (원)</label>
-            <input type="number" id="f-reg" inputmode="numeric" min="0" step="10" placeholder="비우면 안 나와요">
+            <input type="number" id="f-reg" inputmode="numeric" min="0" step="10" placeholder="선택">
           </div>
         </div>
         <label class="check"><input type="checkbox" id="f-unit"> <span>1+1·2+1일 때 <strong>1개당 가격</strong> 표시 <span class="hint" style="color:var(--muted);font-size:0.8rem">(행사가 ÷ 받는 개수, 10원 미만 버림)</span></span></label>
@@ -593,10 +612,17 @@ dialog.pv::backdrop { background: #0a1222b3; }
   </nav>
 </div>
 
+<div class="dock off" id="dock" aria-label="POP 미리보기 막대">
+  <div class="pop-frame" id="dock-preview" role="button" tabindex="0" aria-label="POP 크게 보기"></div>
+  <div class="dock-txt"><b>내 POP 미리보기</b><span>그림을 눌러 크게 보기</span></div>
+  <button type="button" class="btn big" id="dock-print">🖨️ 인쇄</button>
+</div>
+
 <dialog class="pv" id="pv" aria-labelledby="pv-h">
   <div class="pv-in">
     <div class="pv-head"><h3 id="pv-h">인쇄 미리보기</h3><button type="button" class="tool-btn" id="pv-close">닫기</button></div>
     <div class="pv-stage" id="pv-stage"></div>
+    <div class="seg" role="group" aria-label="인쇄 크기" id="pv-size"></div>
     <p class="pv-note" id="pv-note"></p>
     <div class="btn-row"><button type="button" class="btn big" id="pv-print">🖨️ 인쇄하기</button></div>
   </div>
@@ -825,7 +851,7 @@ function tplList(st) {
 function tplHTML(ph, st) { return `<div class="pop pop-land">${cardSVG(ph, st, ph.i)}</div>`; }
 
 // ---------- 화면 그리기 ----------
-function renderMain() { $('main-preview').innerHTML = mainPopHTML(S); }
+function renderMain() { const h = mainPopHTML(S); $('main-preview').innerHTML = h; $('dock-preview').innerHTML = h; }
 function renderTemplates() {
   $('tpl-grid').innerHTML = tplList(S).map((ph) => `
     <div class="tpl">
@@ -867,6 +893,8 @@ function sheetHTML(P, unit, scale, popHTML) {
 function openPreview(popHTML, sizeKey) {
   const P = PAPER[sizeKey];
   pending = { popHTML, sizeKey };
+  const group = /^L/.test(sizeKey) ? [['L1', 'A4에 1장'], ['L2', 'A4에 2장'], ['L4', 'A4에 4장']] : [['A4', 'A4'], ['A5', 'A5'], ['A5x2', 'A4에 A5 둘']];
+  $('pv-size').innerHTML = group.map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${k === sizeKey}">${n}</button>`).join('');
   const stageW = Math.min($('pv').clientWidth || 520, 520) - 68;
   const maxH = window.innerHeight * 0.6;
   const scale = Math.min(stageW / P.sheetW, maxH / P.sheetH);
@@ -1105,9 +1133,27 @@ $('btn-crop').addEventListener('click', () => { if (srcImg) { setProduct(cropCan
 $('btn-all').addEventListener('click', () => { selR = null; drawSel(); });
 $('btn-noimg').addEventListener('click', () => setProduct(null));
 $('btn-print-main').addEventListener('click', () => openPreview(mainPopHTML(S), S.size));
+// 휴대폰: 상품 POP 입력 구간을 보는 동안만 아래 미리보기 막대를 띄움 (큰 미리보기가 화면에 보이면 숨김)
+const openMain = () => openPreview(mainPopHTML(S), S.size);
+$('dock-print').addEventListener('click', openMain);
+$('dock-preview').addEventListener('click', openMain);
+$('dock-preview').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openMain(); } });
+if ('IntersectionObserver' in window) {
+  let inMake = false, bigVisible = false;
+  const upd = () => $('dock').classList.toggle('off', !(inMake && !bigVisible));
+  new IntersectionObserver((es) => { inMake = es[0].isIntersecting; upd(); }).observe($('make'));
+  new IntersectionObserver((es) => { bigVisible = es[0].isIntersecting; upd(); }, { threshold: 0.35 }).observe($('main-preview'));
+}
 $('tpl-grid').addEventListener('click', (e) => { const el = e.target.closest('[data-tpl]'); if (!el) return; const ph = tplList(S).find((t) => t.id === el.dataset.tpl); if (ph) openPreview(tplHTML(ph, S), S.tSize); });
 $('tpl-grid').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.pop-frame[data-tpl]')) { e.preventDefault(); e.target.click(); } });
 $('pv-close').addEventListener('click', () => $('pv').close());
+// 미리보기 창 안에서 크기 바꾸기 (설정에도 저장)
+$('pv-size').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b || !pending) return;
+  const k = b.dataset.v;
+  if (/^L/.test(k)) S.tSize = k; else S.size = k;
+  save(); syncForm(); openPreview(pending.popHTML, k);
+});
 $('pv-print').addEventListener('click', doPrint);
 window.addEventListener('afterprint', () => { $('print-area').innerHTML = ''; });
 })();
