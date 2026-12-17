@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>편의점 폐업 위약금 계산법과 줄이는 방법 (2026년) | 중도해지 영업위약금·시설 잔존가 | 편의점 인건비 계산기</title>
+<meta name="description" content="편의점을 계약 기간 중에 그만두면 내는 위약금을 쉽게 정리했습니다. 영업위약금(가맹수수료 몇 개월분), 시설·인테리어 잔존가, 폐점 비용을 넣어 예상 금액을 계산해 보고, 공정위 표준가맹계약서·자율규약에 따른 감면·면제 조건과 분쟁조정 방법까지 확인하세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: 한 열 문서형. 각 계산기는 입력 카드 + 영수증 모양 결과, 아래에 설명 글 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #fffdf7;
+  --fg: #1b2230;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --accent: #1d4ed8;
+  --accent-soft: #e6edfd;
+  --ok: #0f7a4a;
+  --ok-soft: #e3f4ec;
+  --warn: #a45a00;
+  --warn-soft: #fdf1e1;
+  --font-display: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+    --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+    --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+  --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+  --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { color: var(--muted); max-width: 62ch; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 0.8rem; letter-spacing: 0.02em; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+nav.toc {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; gap: 4px; overflow-x: auto; padding-block: 8px;
+}
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; font-size: 0.92rem; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+.field input[type="number"], .field input[type="date"] {
+  width: 100%; font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { flex: 1; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; font-family: var(--font-body); }
+.tool-btn { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.tool-btn:hover, .tool-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; }
+.check input { margin-top: 5px; accent-color: var(--accent); }
+/* 영수증 모양 결과 */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 20px 18px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.receipt .r-title { text-align: center; font-weight: 600; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--muted); }
+.receipt .r-line { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-line span:first-child { font-family: var(--font-body); }
+.receipt .r-line span:last-child { text-align: right; white-space: nowrap; }
+.receipt hr { border: 0; border-top: 1px dashed var(--line); margin: 6px 0; width: 100%; }
+.receipt .r-sub { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; font-size: 0.8rem; color: var(--muted); }
+.receipt .r-sub div { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-sub span:first-child { font-family: var(--font-body); }
+.receipt .r-total { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.15rem; gap: 12px; }
+.receipt .r-total span:first-child { font-family: var(--font-body); }
+.receipt .r-note { font-family: var(--font-body); font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.status { font-family: var(--font-body); font-size: 0.85rem; padding: 6px 10px; border-radius: 6px; line-height: 1.5; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+strong { font-weight: 700; }
+.explain strong, .faq strong { color: var(--fg); }
+mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+.key { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.key p { font-weight: 500; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { opacity: 0.9; outline: 2px solid var(--accent); outline-offset: 2px; }
+.explain { display: flex; flex-direction: column; gap: 12px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { font-weight: 600; font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; border-left: 4px solid var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { font-weight: 500; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details p { margin-top: 8px; color: var(--muted); }
+.faq { display: flex; flex-direction: column; gap: 8px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="design-b">
+/* 디자인 시안 덮어쓰기: 원본 style 뒤에 이 블록 하나만 추가하면 적용됩니다 */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; }
+nav.toc::-webkit-scrollbar { display: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 76px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.field input[type="number"], .field input[type="date"] { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; cursor: pointer; min-height: 34px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.6; cursor: pointer; }
+.check input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.receipt { display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums; min-width: 0; }
+.receipt .r-line, .receipt .r-total { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.receipt .r-line span:last-child, .receipt .r-total span:last-child { margin-left: auto; text-align: right; white-space: nowrap; }
+.receipt .r-line span:first-child, .receipt .r-total span:first-child, .receipt .r-title, .receipt .r-note, .status { font-family: var(--font-body); }
+.receipt hr { border: 0; margin: 6px 0; width: 100%; }
+.status { font-size: 0.85rem; padding: 7px 11px; line-height: 1.5; }
+strong { font-weight: 700; }
+.key { display: flex; flex-direction: column; gap: 6px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 0.95rem; min-height: 44px; }
+.explain { display: flex; flex-direction: column; gap: 14px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+details summary { cursor: pointer; }
+details p { margin-top: 8px; }
+.faq { display: flex; flex-direction: column; }
+.notice { display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* 시안 B · 생기: 파랑 띠 머리글, 노란 가격표 버튼, 진짜 영수증처럼 톱니 모양 결과. 둥글고 밝은 매장 느낌 */
+:root {
+  --bg: #eef4fd; --surface: #ffffff; --paper: #fffef9; --fg: #10213f; --muted: #52607e; --line: #d3dff0;
+  --accent: #1560f0; --accent-soft: #e0ebff; --on-accent: #ffffff;
+  --hero-a: #1560f0; --hero-b: #08a6bd; --on-hero: #ffffff; --on-hero-muted: #dbe8ff;
+  --pop: #ffd43b; --on-pop: #3a2c00; --mark: #ffe580; --key-bg: #fff8d8;
+  --ink: #0f1d36; --on-ink: #d8ff5c; --shadow: 0 1px 2px #10213f12, 0 10px 28px -14px #1560f055; --receipt-shadow: #10213f26;
+  --ok: #08815a; --ok-soft: #dcf4e9; --warn: #bd520a; --warn-soft: #ffecdc;
+  --font-display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans KR", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { padding-block: 0 80px; gap: 44px; }
+header {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-block: calc(env(safe-area-inset-top, 0px) + 44px) 52px;
+  color: var(--on-hero);
+  border-image: linear-gradient(120deg, var(--hero-a) 30%, var(--hero-b)) fill 0 / 0 / 0 100vmax;
+}
+h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 400; line-height: 1.15; color: var(--on-hero); }
+.lead { color: var(--on-hero-muted); font-size: 1.02rem; max-width: 54ch; }
+.badge { background: var(--pop); color: var(--on-pop); font-weight: 700; font-size: 0.82rem; padding: 4px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+nav.toc { background: var(--bg); gap: 8px; padding-block: 10px; margin-top: -30px; }
+nav.toc a { background: var(--surface); color: var(--fg); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; box-shadow: var(--shadow); }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+h2 { font-size: clamp(1.55rem, 5.5vw, 2rem); font-weight: 400; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 10px; height: 1.1em; border-radius: 4px; background: var(--pop); flex: none; }
+h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
+.card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+.field label { font-weight: 700; font-size: 0.92rem; }
+.field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
+.chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 20px 10px repeat-x; }
+.receipt .r-title { text-align: center; font-weight: 700; letter-spacing: 0.14em; font-size: 0.82rem; color: var(--muted); padding-bottom: 10px; margin-bottom: 4px; border-bottom: 2px dashed var(--line); }
+.receipt hr { border-top: 2px dashed var(--line); }
+.receipt .r-total { align-items: baseline; font-weight: 700; }
+.receipt .r-total span:last-child { font-size: 1.5rem; color: var(--accent); }
+.receipt .r-note { font-size: 0.78rem; color: var(--muted); line-height: 1.55; }
+.status { border-radius: 10px; font-weight: 500; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+mark { background: linear-gradient(transparent 50%, var(--mark) 50%); color: inherit; font-weight: 700; padding: 0 2px; }
+.key { background: var(--key-bg); border: 2px dashed var(--pop); border-radius: 16px; padding: 16px 18px; }
+.key p { font-weight: 700; }
+.key ol, .key ul { margin: 0; padding-left: 1.3em; }
+.formula { background: var(--ink); color: var(--on-ink); font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; padding: 14px 18px; border-radius: 14px; }
+.table-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
+table { font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+td.num { font-family: var(--font-mono); }
+.faq { gap: 10px; }
+details { background: var(--surface); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
+details[open] { outline: 2px solid var(--accent); outline-offset: -2px; }
+details summary { font-weight: 700; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+details p { color: var(--muted); }
+.btn-link { padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 2px dashed var(--line); padding-top: 24px; }
+nav.toc { border-bottom: 0; }
+.card, .receipt, .formula, details { border: 0; }
+.tool-btn { border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 5px 12px; min-height: 32px; }
+.tool-btn:hover, .tool-btn:focus-visible { background: var(--accent); color: var(--on-accent); }
+.site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
+.chip:hover, .chip:focus-visible { color: var(--on-pop); }
+</style>
+<style>
+.site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+.site-links a { color: var(--muted); }
+.site-links a:hover, .site-links a:focus-visible { color: var(--accent); }
+</style>
+<link rel="canonical" href="https://lungdary.github.io/storecal/wiyakgeum.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="편의점 폐업 위약금, 얼마나 나오고 어떻게 줄일 수 있을까">
+<meta property="og:description" content="중도해지 영업위약금 계산법(가맹수수료 몇 개월분), 시설·인테리어 잔존가, 감면·면제 조건, 분쟁조정까지 공정위 자료로 정리하고 예상 금액을 계산해 봅니다.">
+<meta property="og:url" content="https://lungdary.github.io/storecal/wiyakgeum.html">
+<style>
+/* 글 페이지: 어르신도 읽기 쉽게 글자를 키우고 줄 간격을 넓힘 */
+.article { display: flex; flex-direction: column; gap: 48px; font-size: 1.125rem; line-height: 1.85; }
+.article .explain { max-width: 64ch; }
+.article h3 { font-size: 1.2rem; margin-top: 8px; }
+.article table { font-size: 1rem; }
+.article .small { font-size: 0.95rem; color: var(--muted); }
+.article details { font-size: 1.05rem; }
+.article details p { color: var(--fg); }
+header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
+.article .formula { white-space: normal; }
+.article td, .article th { white-space: nowrap; }
+.article table.multi td { white-space: normal; }
+.article table:not(.multi) th:not(:first-child) { text-align: right; }
+.article ol.steps li { margin-bottom: 8px; }
+/* 계산기 */
+.article .card { display: flex; flex-direction: column; gap: 16px; }
+.article .field label { font-size: 1.05rem; }
+.article .field .hint { font-size: 0.9rem; }
+.article .field .amount { font-size: 0.95rem; color: var(--accent); font-weight: 600; min-height: 1.4em; }
+.article .receipt { font-size: 1rem; }
+.article .receipt .r-note { font-size: 0.88rem; }
+@media (max-width: 480px) { .article th, .article td { padding: 10px 8px; } .article table { font-size: 0.95rem; } }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "편의점 폐업 위약금은 보통 얼마나 나오나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "점포마다 다릅니다. 영업위약금은 표준가맹계약서 기준으로 월평균 가맹수수료의 2~6개월분이고(계약 기간이 긴 계약은 더 많을 수 있습니다), 여기에 본부가 투자한 시설·인테리어의 남은 값(잔존가)과 철거·폐점 비용이 더해집니다. 본부 투자가 큰 점포는 잔존가가 영업위약금보다 클 수 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "계약 기간이 1년쯤 남았는데도 위약금을 내야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "계약서에 따라 다르지만, 표준가맹계약서 기준으로는 개점 후 4년이 넘으면 2개월분으로 줄어듭니다. 잔존가도 감가상각이 거의 끝나 작아집니다. 계약 만료까지 채우면 영업위약금은 내지 않습니다. 다만 계약 유형에 따라 잔존가나 원상복구·종료 비용은 남을 수 있으니 계약서를 확인하세요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "매출이 안 나와서 그만두는데도 위약금을 다 내야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "점주 책임이 없는 경영 악화라면 편의점 자율규약과 표준가맹계약서에 따라 감면이나 면제를 요청할 수 있습니다. 또 첫 1년 매출이 본부가 준 예상매출 최저액에 못 미치면 영업위약금을 받지 않는다는 조항을 둔 계약도 있습니다. 내 계약서의 감면 조항을 먼저 확인하세요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "위약금이 너무 많은 것 같으면 어떻게 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "먼저 본부에 항목별 계산 근거를 서면으로 요청하세요. 합의가 안 되면 한국공정거래조정원이나 시·도 가맹사업거래 분쟁조정협의회에 조정을 신청할 수 있습니다. 조정원의 분쟁조정은 별도 비용이 들지 않습니다. 소송으로 가면 민법 제398조에 따라 법원이 과다한 위약금을 줄일 수 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "본부 잘못으로 계약을 끝내면 어떻게 되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "본부가 계약을 크게 어겨 점주가 해지하는 경우, 공개된 정보공개서 중에는 본부가 점주에게 위약금을 주거나 철거·운반 비용을 본부가 부담한다고 적은 곳이 있습니다. 본부의 위반 사실을 서면 등으로 남겨 두세요."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "내 브랜드의 위약금 기준은 어디서 볼 수 있나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "계약할 때 받은 정보공개서와 가맹계약서의 계약 해지·위약금·손해배상 항목에 있습니다. 공정거래위원회 가맹사업거래 누리집(franchise.ftc.go.kr)에서도 브랜드별 정보공개서를 찾아볼 수 있습니다."
+   }
+  }
+ ]
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge-row"><span class="badge">공정위 표준가맹계약서·정보공개서 기준</span><span class="badge">2026년 12월 15일 확인</span></div>
+  <h1>편의점 폐업 위약금, 얼마나 나오고 어떻게 줄일 수 있을까</h1>
+  <p class="lead">장사가 안 돼 계약 기간 중에 문을 닫으려는 사장님을 위해 위약금이 어떻게 정해지는지, 미리 얼마쯤 나올지, 줄이거나 면제받을 길은 없는지 공정거래위원회 자료와 공개된 정보공개서로 확인해 정리했습니다.</p>
+</header>
+
+<nav class="toc" aria-label="글 목차">
+  <a href="#what">한 줄 요약</a>
+  <a href="#calc">위약금 계산기</a>
+  <a href="#how">계산 방법</a>
+  <a href="#reduce">줄이는 방법</a>
+  <a href="#check">폐업 전 체크리스트</a>
+  <a href="#faq">자주 묻는 질문</a>
+</nav>
+
+<article class="article">
+
+<section class="calc" id="what">
+  <h2>편의점 폐업 위약금, 한 줄 요약</h2>
+  <div class="explain">
+    <div class="key">
+      <p>계약 기간 중에 그만두면 보통 ① 영업위약금 ② 시설·인테리어 잔존가 ③ 철거·폐점 비용, 이렇게 세 가지를 냅니다. 오래 운영했을수록 ①과 ②가 줄어듭니다.</p>
+    </div>
+    <p><strong>영업위약금</strong>은 본부가 남은 계약 기간 동안 받을 수 있었던 수입을 잃는 데 대한 돈입니다. 보통 <strong>"월평균 가맹수수료 × 몇 개월분"</strong>으로 정합니다.</p>
+    <p><strong>시설·인테리어 잔존가</strong>는 본부가 대신 투자한 인테리어·설비값 가운데 아직 다 갚지 못한(감가상각이 덜 된) 금액입니다.</p>
+    <p>정확한 금액은 <strong>내 가맹계약서와 정보공개서</strong>에 적힌 방식으로 정해집니다. 브랜드와 계약 유형마다 다르니, 아래 계산기는 대략의 크기를 가늠하는 용도로 쓰세요.</p>
+  </div>
+</section>
+
+<section class="calc" id="calc">
+  <h2>편의점 중도해지 위약금 계산기</h2>
+  <div class="calc-grid">
+    <form class="card" id="f-pen" onsubmit="return false">
+      <div class="field">
+        <label for="p-fee">월평균 가맹수수료 (본부 몫)</label>
+        <input type="number" id="p-fee" value="2500000" min="0" step="10000" inputmode="numeric">
+        <span class="amount" id="p-fee-k"></span>
+        <span class="hint">정산서에 나오는, 본부가 가져가는 월 금액의 평균입니다. 계약서에 "최근 12개월 평균"처럼 기간이 정해져 있으면 그 기간으로 구하세요.</span>
+      </div>
+      <div class="field">
+        <label for="p-elapsed">개점 후 지난 기간 (개월)</label>
+        <input type="number" id="p-elapsed" value="30" min="0" max="240" step="1" inputmode="numeric">
+        <span class="hint">개점일부터 그만두려는 날까지의 개월 수입니다.</span>
+      </div>
+      <div class="field">
+        <label for="p-months">적용 개월 수</label>
+        <input type="number" id="p-months" value="6" min="0" max="24" step="1" inputmode="numeric">
+        <span class="amount" id="p-months-k"></span>
+        <span class="hint">처음에는 공정위 표준가맹계약서 기준(3년 미만 6개월, 3~4년 4개월, 4년 넘으면 2개월)으로 자동으로 채워집니다. 내 계약서에 적힌 개월 수가 다르면 고쳐 넣으세요.</span>
+      </div>
+      <div class="field">
+        <label for="p-invest">본부가 투자한 시설·인테리어 금액</label>
+        <input type="number" id="p-invest" value="60000000" min="0" step="100000" inputmode="numeric">
+        <span class="amount" id="p-invest-k"></span>
+        <span class="hint">본부가 낸 인테리어·설비값입니다. 사장님이 직접 투자했거나 계약 유형상 잔존가를 내지 않는다면 0을 넣으세요.</span>
+      </div>
+      <div class="field">
+        <label for="p-life">감가상각 기간 (개월)</label>
+        <input type="number" id="p-life" value="60" min="1" max="240" step="1" inputmode="numeric">
+        <span class="hint">공개된 정보공개서에는 5년(60개월) 동안 똑같이 줄어드는 방식(정액법)으로 적혀 있었습니다. 계약서 기준이 다르면 고쳐 넣으세요.</span>
+      </div>
+      <div class="field">
+        <label for="p-etc">철거비·폐점 수수료 등 그 밖의 비용</label>
+        <input type="number" id="p-etc" value="550000" min="0" step="10000" inputmode="numeric">
+        <span class="amount" id="p-etc-k"></span>
+        <span class="hint">공개된 정보공개서에는 폐점·종료 수수료 50만~55만원 정도가 적혀 있었습니다. 철거·운반·원상복구 비용이 따로 들 수 있습니다.</span>
+      </div>
+    </form>
+    <div class="receipt" aria-live="polite">
+      <div class="r-title">위약금 예상 계산 결과</div>
+      <div id="p-status"></div>
+      <div class="r-line"><span>① 영업위약금</span><span id="p-op">-</span></div>
+      <div class="r-line"><span>② 시설·인테리어 잔존가</span><span id="p-rem">-</span></div>
+      <div class="r-line"><span>③ 그 밖의 비용</span><span id="p-oth">-</span></div>
+      <hr>
+      <div class="r-total"><span>폐점할 때 낼 돈 (예상)</span><span id="p-total">-</span></div>
+      <div class="r-note">이 결과는 입력한 숫자로 계산한 <strong>예상치</strong>입니다. 실제 금액은 가맹계약서·정보공개서의 산정 방식, 계약 유형, 감면 협의 결과에 따라 달라집니다. 본부에 정확한 폐점 정산 금액을 서면으로 받아 확인하세요.</div>
+    </div>
+  </div>
+  <div class="explain">
+    <p class="small">기본으로 들어 있는 숫자는 설명을 위해 지어낸 예시입니다. 월평균 가맹수수료 250만원인 점포가 개점 30개월 만에 그만두고, 본부가 시설에 6,000만원을 투자했다면 영업위약금 1,500만원 + 잔존가 3,000만원 + 그 밖의 비용 55만원 = 약 <strong>4,555만원</strong>이 됩니다. 잔존가가 큰 몫을 차지한다는 점을 눈여겨보세요.</p>
+  </div>
+</section>
+
+<section class="calc" id="how">
+  <h2>편의점 위약금은 이렇게 정해져요</h2>
+  <div class="explain">
+    <div class="formula">폐점할 때 낼 돈 = 영업위약금 + 시설·인테리어 잔존가 + 철거·폐점 비용</div>
+    <div class="formula">영업위약금 = 월평균 가맹수수료 × 계약서에 정한 개월 수</div>
+    <div class="formula">잔존가(정액법) = 본부 투자 금액 × (감가상각 기간 − 지난 기간) ÷ 감가상각 기간</div>
+
+    <h3>공정위 표준가맹계약서의 기준</h3>
+    <p>공정거래위원회는 2015년 11월 편의점 표준가맹계약서를 만들면서, 중도해지 위약금을 <strong>운영 기간에 따라 줄어들게</strong> 정했습니다.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>개점 후 지난 기간</th><th>위약금</th></tr></thead>
+        <tbody>
+          <tr><td>3년 미만</td><td>월평균 이익배분금 6개월분</td></tr>
+          <tr><td>3년 이상 ~ 4년</td><td>4개월분</td></tr>
+          <tr><td>4년 넘음</td><td>2개월분</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>표준가맹계약서는 <strong>사용을 권장하는 기준</strong>이지 모든 본부가 꼭 따라야 하는 법은 아닙니다. 그래서 실제 계약서 내용은 브랜드마다 다를 수 있습니다.</p>
+
+    <h3>예전에는 더 많았어요</h3>
+    <p>2013년 공정위 약관 심사 때 일부 편의점 본부는 중도해지 위약금으로 <strong>월평균 가맹수수료의 최대 10~12개월분</strong>을 받도록 하고 있었습니다. 공정위가 실제 손해보다 지나치게 많다고 보자, 본부들은 영업 기간에 따라 <strong>2~6개월분</strong>으로 스스로 고쳤습니다.</p>
+
+    <h3>실제 계약서에서 다를 수 있는 부분</h3>
+    <p>2023년에 등록된 주요 편의점 본부의 정보공개서(누구나 볼 수 있는 공개본)와 본부 홈페이지의 창업 안내를 살펴보니 큰 틀은 위와 같았지만, 아래처럼 다른 점이 있었습니다.</p>
+    <ul>
+      <li><strong>계약 기간이 길면 개월 수가 큽니다.</strong> 7년·10년 계약은 처음 3년 동안 8~10개월분으로 정한 곳도 있습니다.</li>
+      <li><strong>계산 기준 금액이 다릅니다.</strong> 가맹수수료 대신 "월 매출총이익의 몇 %"를 기준으로 하거나, 최근 매출 구간에 따라 1~3배를 곱하는 곳도 있습니다.</li>
+      <li><strong>계약 유형에 따라 잔존가가 빠집니다.</strong> 사장님이 인테리어를 직접 투자한 유형이나 일부 유형은 시설·인테리어 잔존가를 받지 않는다고 적혀 있습니다.</li>
+      <li><strong>사장님이 계약을 어겨서 해지되면 더 많습니다.</strong> 공개본에는 최대 12개월분까지 더 큰 개월 수를 적용한 곳이 있었습니다.</li>
+      <li><strong>본부 잘못으로 해지되면 반대입니다.</strong> 본부가 위약금을 사장님에게 주거나, 철거·운반 비용을 본부가 부담한다고 적은 곳도 있습니다.</li>
+    </ul>
+    <p class="small">이 글은 특정 브랜드를 비교하거나 평가하지 않습니다. 내 브랜드의 정확한 기준은 계약할 때 받은 정보공개서와 가맹계약서의 "계약 해지", "위약금", "손해배상" 항목에서 확인하세요.</p>
+  </div>
+</section>
+
+<section class="calc" id="reduce">
+  <h2>위약금을 줄이거나 면제받는 방법</h2>
+  <div class="explain">
+    <h3>1. 점주 책임 없이 장사가 어려워졌다면 감면을 요청하세요</h3>
+    <p>2018년 12월 편의점 업계가 만들고 공정위가 승인한 <strong>편의점 자율규약</strong>에는, 점주 책임이 없는 경영 악화로 폐업을 원하면 <strong>영업위약금을 줄이거나 면제</strong>한다는 내용이 들어갔습니다.</p>
+    <p>2019년 1월 고친 표준가맹계약서에는 다음 경우가 들어갔습니다.</p>
+    <ul>
+      <li><strong>줄여 주는 경우:</strong> 근처에 경쟁 편의점이 들어서거나 재건축·재개발로 상권이 나빠졌을 때, 질병이나 자연재해로 폐업할 때</li>
+      <li><strong>면제하는 경우:</strong> 일정 기간 이상 영업 적자가 계속될 때</li>
+    </ul>
+    <p>다만 "몇 개월 적자면 면제", "몇 % 감면" 같은 구체적인 숫자는 공개 자료에서 확인하지 못했습니다. 내 계약서의 감면 조항과 본부 기준을 확인하고, <strong>적자를 보여 주는 정산서·손익 자료</strong>를 준비해 서면으로 요청하세요.</p>
+
+    <h3>2. 첫 1년 매출이 본부 예상보다 크게 낮다면</h3>
+    <p>본부는 계약 전에 <strong>예상매출액 산정서</strong>를 줍니다. 공개된 정보공개서 중에는 개점 후 1년 매출이 이 서류의 <strong>예상매출 최저액에 못 미쳐 해지하면 영업위약금을 받지 않는다</strong>고 적은 곳이 있습니다. 단, 점주가 계약을 어겨 매출이 낮았던 경우는 빠집니다. 이 조항이 내 계약서에 있는지 확인하고, 산정서를 꼭 보관하세요.</p>
+
+    <h3>3. 본부 지원 프로그램의 감면 조건을 확인하세요</h3>
+    <p>개점 초기 지원금 같은 상생 지원을 받은 점포가 정해진 기간(예: 24개월) 안에 폐점하면 시설·인테리어 잔존가와 철거비 일부를 줄여 준다고 적은 정보공개서도 있습니다. 얼마나 줄여 주는지는 적혀 있지 않았습니다. 받은 지원 서류를 다시 확인해 보세요.</p>
+
+    <h3>4. 지나치게 많다면 법원이 줄일 수 있어요</h3>
+    <p>민법 제398조 제2항은 미리 정한 손해배상액(위약금)이 <strong>부당히 과다하면 법원이 적당히 줄일 수 있다</strong>고 정하고 있습니다. 실제로 서울동부지방법원은 2013년 7월, 가맹수수료 8개월분 위약금을 <strong>절반으로 줄인</strong> 판결(2012가단64742)을 냈습니다. 다만 얼마나 줄일지는 사건마다 다르게 판단합니다.</p>
+
+    <h3>5. 소송 전에 무료 분쟁조정을 이용하세요</h3>
+    <p>본부와 합의가 안 되면 <strong>한국공정거래조정원</strong>이나 시·도의 <strong>가맹사업거래 분쟁조정협의회</strong>에 조정을 신청할 수 있습니다. 한국공정거래조정원의 분쟁조정은 <strong>별도 비용이 들지 않습니다</strong>. 신청한 날부터 <strong>60일</strong>(양쪽이 동의하면 90일)이 지나도 조정이 되지 않으면 절차가 끝납니다. 조정이 성립해 조정조서를 만들면 재판상 화해와 같은 효력이 있습니다.</p>
+    <p>한국공정거래조정원에 따르면 2025년 가맹 분야 분쟁조정 691건 가운데 중도해지 위약금 같은 손해배상 분쟁이 161건으로 가장 많았고, 그중 89건이 주요 편의점 5개사 관련이었습니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="check">
+  <h2>폐업 전에 꼭 확인할 것</h2>
+  <div class="explain">
+    <ol class="steps">
+      <li><strong>계약서의 위약금 조항과 계약 유형</strong>을 확인하세요. 개월 수, 기준 금액, 잔존가를 내는 유형인지가 여기서 정해집니다.</li>
+      <li><strong>개점일과 지난 개월 수</strong>를 확인하세요. 3년·4년처럼 개월 수가 바뀌는 시점을 며칠 앞두고 있다면, 조금 기다리는 것만으로 위약금이 줄 수 있습니다.</li>
+      <li><strong>해지 통보 기한</strong>을 지키세요. 공개된 정보공개서에는 해지 90일(3개월) 전에 서면으로 알리도록 한 곳이 많습니다.</li>
+      <li><strong>본부에 폐점 정산 예상 금액을 서면으로</strong> 받아 항목별로 확인하세요. 영업위약금, 잔존가, 철거비가 각각 어떻게 계산됐는지 물어볼 수 있습니다.</li>
+      <li><strong>감면 근거 자료</strong>(적자 정산서, 경쟁점 출점, 재개발, 진단서 등)를 모으고, 상담 내용은 날짜와 함께 기록해 두세요.</li>
+      <li><strong>직원 정리</strong>도 미리 챙기세요. 1년 이상, 주 15시간 이상 일한 직원에게는 <a href="toejik.html">퇴직금</a>을 퇴직 후 14일 안에 줘야 합니다.</li>
+      <li><strong>세금 신고</strong>를 잊지 마세요. 폐업하면 폐업한 달의 다음 달 25일까지 부가세 확정신고를 하고, 다음 해 5월에 종합소득세를 신고합니다. <a href="bugase.html">부가세 계산·신고 알아보기</a>도 참고하세요.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="calc" id="news">
+  <h2>앞으로 달라질 수 있는 것</h2>
+  <div class="explain">
+    <p>공정거래위원회는 2026년 1월, 정보공개서에 <strong>"계약 중도해지 시 평균 영업위약금"</strong>을 새로 넣는 개정안을 예고했습니다. 이 개정안은 2026년 7월 국무회의를 통과했고, 정보공개서 개편 부분은 <strong>2028년 1월 1일부터</strong> 시행된다고 보도됐습니다. 시행되면 창업 전에 브랜드별 평균 위약금을 비교할 수 있게 됩니다.</p>
+    <p>2026년 6월에는 한국공정거래조정원이 편의점 가맹본부들과 간담회를 열어 중도해지 위약금 관행을 고쳐 달라고 당부하겠다고 밝혔습니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="faq">
+  <h2>자주 묻는 질문</h2>
+  <div class="explain">
+    <details><summary>편의점 폐업 위약금은 보통 얼마나 나오나요?</summary><p>점포마다 다릅니다. 영업위약금은 표준가맹계약서 기준으로 월평균 가맹수수료의 2~6개월분이고(계약 기간이 긴 계약은 더 많을 수 있습니다), 여기에 본부가 투자한 시설·인테리어의 남은 값(잔존가)과 철거·폐점 비용이 더해집니다. 본부 투자가 큰 점포는 잔존가가 영업위약금보다 클 수 있습니다.</p></details>
+    <details><summary>계약 기간이 1년쯤 남았는데도 위약금을 내야 하나요?</summary><p>계약서에 따라 다르지만, 표준가맹계약서 기준으로는 개점 후 4년이 넘으면 2개월분으로 줄어듭니다. 잔존가도 감가상각이 거의 끝나 작아집니다. 계약 만료까지 채우면 영업위약금은 내지 않습니다. 다만 계약 유형에 따라 잔존가나 원상복구·종료 비용은 남을 수 있으니 계약서를 확인하세요.</p></details>
+    <details><summary>매출이 안 나와서 그만두는데도 위약금을 다 내야 하나요?</summary><p>점주 책임이 없는 경영 악화라면 편의점 자율규약과 표준가맹계약서에 따라 감면이나 면제를 요청할 수 있습니다. 또 첫 1년 매출이 본부가 준 예상매출 최저액에 못 미치면 영업위약금을 받지 않는다는 조항을 둔 계약도 있습니다. 내 계약서의 감면 조항을 먼저 확인하세요.</p></details>
+    <details><summary>위약금이 너무 많은 것 같으면 어떻게 하나요?</summary><p>먼저 본부에 항목별 계산 근거를 서면으로 요청하세요. 합의가 안 되면 한국공정거래조정원이나 시·도 가맹사업거래 분쟁조정협의회에 조정을 신청할 수 있습니다. 조정원의 분쟁조정은 별도 비용이 들지 않습니다. 소송으로 가면 민법 제398조에 따라 법원이 과다한 위약금을 줄일 수 있습니다.</p></details>
+    <details><summary>본부 잘못으로 계약을 끝내면 어떻게 되나요?</summary><p>본부가 계약을 크게 어겨 점주가 해지하는 경우, 공개된 정보공개서 중에는 본부가 점주에게 위약금을 주거나 철거·운반 비용을 본부가 부담한다고 적은 곳이 있습니다. 본부의 위반 사실을 서면 등으로 남겨 두세요.</p></details>
+    <details><summary>내 브랜드의 위약금 기준은 어디서 볼 수 있나요?</summary><p>계약할 때 받은 정보공개서와 가맹계약서의 계약 해지·위약금·손해배상 항목에 있습니다. 공정거래위원회 가맹사업거래 누리집(franchise.ftc.go.kr)에서도 브랜드별 정보공개서를 찾아볼 수 있습니다.</p></details>
+  </div>
+</section>
+
+<section class="calc" id="more">
+  <h2>함께 보면 좋은 글</h2>
+  <div class="explain">
+    <div class="btn-row">
+      <a class="btn-link" href="./">인건비 계산기</a>
+      <a class="btn-link ghost" href="toejik.html">퇴직금 알아보기</a>
+      <a class="btn-link ghost" href="bugase.html">부가세 계산·신고 알아보기</a>
+      <a class="btn-link ghost" href="boheom.html">4대보험·두루누리 알아보기</a>
+    </div>
+  </div>
+</section>
+
+</article>
+
+<footer class="notice">
+  <p><strong>참고한 자료</strong></p>
+  <ul>
+    <li><a href="https://www.etoday.co.kr/news/view/1228038" target="_blank" rel="noopener">이투데이, 공정위 편의점 표준가맹계약서 제정 — 중도해지 위약금 6·4·2개월분 (2015.11.4)</a></li>
+    <li><a href="https://www.korea.kr/briefing/policyBriefingView.do?newsId=148768861" target="_blank" rel="noopener">정책브리핑, 편의점 가맹계약서 불공정 약관 조항 시정 — 최대 10~12개월분을 2~6개월분으로 (공정거래위원회, 2013.10.23)</a></li>
+    <li><a href="https://www.etoday.co.kr/news/view/1695118" target="_blank" rel="noopener">이투데이, 편의점 자율규약(공정위 승인) — 점주 책임 없는 경영 악화 시 영업위약금 감경·면제 (2018.12.4)</a></li>
+    <li><a href="https://www.infostockdaily.co.kr/news/articleView.html?idxno=54514" target="_blank" rel="noopener">인포스탁데일리, 표준가맹계약서 개정 — 상권 악화·질병 감면, 영업 적자 시 면제 (2019.1.24)</a></li>
+    <li><a href="https://assa-franchise.s3.amazonaws.com/franchise_105305.pdf" target="_blank" rel="noopener">대외 공개용 정보공개서 (2023.10.16 최종 등록본) — 계약 해지 사유 및 절차, 예상매출 최저액 미달 시 영업위약금 면제 조항</a></li>
+    <li><a href="https://assa-franchise.s3.amazonaws.com/franchise_105443.pdf" target="_blank" rel="noopener">대외 공개용 정보공개서 (2023.12.21 최종 등록본) — 계약 기간별 손해배상 개월 수, 법정잔존가(5년 정액법), 종료수속비</a></li>
+    <li><a href="https://emart24.co.kr/founded/guide/contract" target="_blank" rel="noopener">편의점 본부 홈페이지 창업 안내, 계약 조건 — 영업위약금 매출구간배수(1.0~3.0)·운영 기간별 개월 수 (2026.12 확인)</a></li>
+    <li><a href="https://korea.legal/%ED%95%98%EA%B8%89%EC%8B%AC%ED%8C%90%EB%A1%80/%ED%8E%B8%EC%9D%98%EC%A0%90-%EA%B0%80%EB%A7%B9%EA%B3%84%EC%95%BD-%EC%A4%91%EB%8F%84%ED%95%B4%EC%A7%80%EC%97%90-%EB%94%B0%EB%A5%B8-%EC%86%90%ED%95%B4%EB%B0%B0%EC%83%81-%EC%98%88%EC%A0%95%EC%95%A1-50/" target="_blank" rel="noopener">서울동부지방법원 2013.7.9. 선고 2012가단64742 판결 요약 — 위약금 50% 감액</a></li>
+    <li><a href="https://www.easylaw.go.kr/CSA/template/hwp/csm/647/5-1-1-11/parsed/content.view.html" target="_blank" rel="noopener">찾기쉬운 생활법령정보, 가맹사업거래 분쟁조정의 절차 (60일·90일, 조정조서 효력)</a></li>
+    <li><a href="https://www.dt.co.kr/article/11150518" target="_blank" rel="noopener">디지털타임스, 한국공정거래조정원 분쟁조정은 별도 비용 없음 (2018.2.21)</a></li>
+    <li><a href="https://www.mt.co.kr/economy/2026/06/25/2026062508433491362" target="_blank" rel="noopener">머니투데이, 한국공정거래조정원 편의점 가맹본부 간담회 예고와 2025년 분쟁조정 통계 (2026.6.25)</a></li>
+    <li><a href="https://www.fnnews.com/news/202601281125474594" target="_blank" rel="noopener">파이낸셜뉴스, 정보공개서에 중도해지 평균 영업위약금 공개 추진 (2026.1.28)</a></li>
+    <li><a href="https://www.dailian.co.kr/news/view/1671732/" target="_blank" rel="noopener">데일리안, 가맹 정보공개서 분기별 갱신…폐업 위약금 정보도 공개 — 2028년 1월 1일 시행 (2026.7.28)</a></li>
+    <li><a href="https://kbthink.com/main/asset-management/for-manager/dicon_ceo_content/business_closure/ceo_content_expert_231229.html" target="_blank" rel="noopener">KB Think, 사업 정리할 때 챙겨야 할 세금 신고 — 폐업 부가세 다음 달 25일, 종합소득세 다음 해 5월 (2023.12.29)</a></li>
+  </ul>
+  <p>이 글은 공개된 공정위 자료, 정보공개서 공개본, 언론 보도만 참고했으며 특정 브랜드를 비교·평가하지 않습니다. 참고용이며 법률 자문이 아닙니다. 실제 사례는 가맹본부, 한국공정거래조정원, 변호사나 가맹거래사에게 확인하세요. 마지막 확인일: 2026년 12월 15일.</p>
+</footer>
+
+<script>
+(function () {
+  function num(id) { var v = parseFloat(document.getElementById(id).value); return isFinite(v) && v > 0 ? v : 0; }
+  function won(n) { return Math.floor(n).toLocaleString('ko-KR') + '원'; }
+  // 큰 금액을 "4,555만원"처럼 읽기 쉽게
+  function korean(n) {
+    n = Math.floor(n); if (n <= 0) return '';
+    var eok = Math.floor(n / 1e8), man = Math.floor((n % 1e8) / 1e4), rest = n % 1e4, s = [];
+    if (eok) s.push(eok.toLocaleString('ko-KR') + '억');
+    if (man) s.push(man.toLocaleString('ko-KR') + '만');
+    if (rest) s.push(rest.toLocaleString('ko-KR'));
+    return '= ' + s.join(' ') + '원';
+  }
+  function set(id, t) { document.getElementById(id).textContent = t; }
+  // 공정위 표준가맹계약서(2015): 3년 미만 6개월, 3~4년 4개월, 4년 초과 2개월
+  function stdMonths(elapsed) { return elapsed < 36 ? 6 : (elapsed < 48 ? 4 : 2); }
+  var monthsEdited = false;
+
+  function calc(e) {
+    var elapsed = num('p-elapsed');
+    if (e && e.target.id === 'p-months') monthsEdited = true;
+    if (!monthsEdited) document.getElementById('p-months').value = stdMonths(elapsed);
+    ['p-fee', 'p-invest', 'p-etc'].forEach(function (id) { set(id + '-k', korean(num(id))); });
+    var months = num('p-months');
+    set('p-months-k', monthsEdited ? '직접 넣은 개월 수예요.' : '표준가맹계약서 기준이에요.');
+    var op = num('p-fee') * months;
+    var life = num('p-life') || 60;
+    var rem = num('p-invest') * Math.max(0, life - elapsed) / life;
+    var oth = num('p-etc');
+    set('p-op', won(op)); set('p-rem', won(rem)); set('p-oth', won(oth));
+    set('p-total', won(op + rem + oth));
+    var st = document.getElementById('p-status');
+    var next = elapsed < 36 ? 36 : (elapsed < 48 ? 48 : 0);
+    if (!monthsEdited && next && next - elapsed <= 3) {
+      st.className = 'status ok';
+      st.textContent = (next - elapsed) + '개월 뒤면 표준계약서 기준 개월 수가 ' + stdMonths(next) + '개월로 줄어요. 내 계약서의 기준 시점을 확인해 보세요.';
+    } else {
+      st.className = ''; st.textContent = '';
+    }
+  }
+  document.getElementById('f-pen').addEventListener('input', calc);
+  calc();
+})();
+</script>
+  <nav class="site-links" aria-label="사이트 정보">
+    <a href="./">계산기</a>
+    <a href="pop.html">행사 POP 만들기</a>
+    <a href="juhyu.html">주휴수당 알아보기</a>
+    <a href="toejik.html">퇴직금 알아보기</a>
+    <a href="boheom.html">4대보험·두루누리 알아보기</a>
+    <a href="bugase.html">부가세 계산·신고 알아보기</a>
+    <a href="wiyakgeum.html">폐업·위약금 알아보기</a>
+    <a href="about.html">운영자 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
+  </nav>
+</div>
+</body>
+</html>
