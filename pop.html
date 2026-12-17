@@ -404,8 +404,8 @@ dialog.pv::backdrop { background: #0a1222b3; }
 .pm-top.has-period .pm-rate b { font-size: 17cqw; }
 .pm-period { max-width: 42cqw; overflow-wrap: anywhere; align-self: flex-end; margin-bottom: 5cqw; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 6cqw; letter-spacing: -0.02em; }
 .pm.type-yellow .pm-type, .pm.type-yellow .pm-rate b { color: var(--c2); }
-.pm-bundle { font-family: "Noto Sans KR", sans-serif; font-weight: 900; font-size: 8cqw; color: var(--c); line-height: 1.1; }
-.pm-sale i { font-style: normal; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 7cqw; color: #151515; margin-right: 1cqw; }
+.pm-reg.pm-was { font-size: 8cqw; color: #555; text-decoration-thickness: 0.8cqw; }
+.pm-sale i { font-style: normal; font-family: "Noto Sans KR", sans-serif; font-weight: 900; font-size: 9cqw; color: #151515; margin-right: 1cqw; }
 .pm-unit { margin-top: 1.5cqw; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 4.6cqw; background: var(--c2); padding: 0.8cqw 3.5cqw; border-radius: 99cqw; }
 .pm-foot { flex: none; background: #151515; color: #fff; text-align: center; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 4.2cqw; padding: 2.2cqw 4cqw; }
 .pm.font-pen .pm-type, .pm.font-pen .pm-name, .pm.font-pen .pm-sale, .pm.font-pen .pm-rate b { font-family: "Nanum Pen Script", cursive; }
@@ -516,7 +516,7 @@ dialog.pv::backdrop { background: #0a1222b3; }
           <input type="text" id="f-period" placeholder="예: 12.1~12.31" maxlength="20">
           <span class="hint">위쪽 색 띠 왼쪽에 작게 나와요.</span>
         </div>
-        <label class="check"><input type="checkbox" id="f-count"> <span>1+1·2+1일 때 <strong>개수와 함께</strong> 표시<br><span class="hint" style="color:var(--muted);font-size:0.92rem">1+1은 "2개 10,800원"으로, 2+1은 "3개 8,000원 / 1개 4,000원" 두 줄로 나와요. 2+1은 행사가에 1개 가격을 넣으세요.</span></span></label>
+        <label class="check"><input type="checkbox" id="f-count"> <span>1+1·2+1일 때 <strong>개수와 함께</strong> 표시<br><span class="hint" style="color:var(--muted);font-size:0.92rem">행사가에 <strong>1개 가격</strong>을 넣으세요. 1,500원이면 2+1은 "3개 4,500원"에 줄을 긋고 "3개 3,000원"을 크게, 1+1은 "2개 3,000원"에 줄을 긋고 "2개 1,500원"을 크게 보여 줘요. 정상가 칸을 채우면 그 값으로 원래 가격을 계산해요(실제로 팔던 가격을 넣으세요).</span></span></label>
         <label class="check"><input type="checkbox" id="f-unit"> <span>1+1·2+1일 때 <strong>1개당 가격</strong> 표시<br><span class="hint" style="color:var(--muted);font-size:0.92rem">1+1은 행사가 ÷ 2, 2+1은 행사가 × 2 ÷ 3 (10원 미만 버림)</span></span></label>
         <div class="field">
           <label for="f-foot">아래 띠 문구 (선택)</label>
@@ -567,7 +567,7 @@ dialog.pv::backdrop { background: #0a1222b3; }
 
 <section class="calc" id="templates" aria-labelledby="tpl-h">
   <h2 id="tpl-h">손글씨 쇼카드 (구름·톱니 POP)</h2>
-  <p>문구점에서 파는 형광 쇼카드처럼 생긴 POP예요. 가운데를 비워 두고 뽑아서 매직으로 가격을 쓰거나, 상품명과 가격을 넣어 손글씨체로 바로 뽑을 수 있어요. 그림을 누르면 인쇄 미리보기가 열려요.</p>
+  <p>문구점에서 파는 형광 쇼카드처럼 생긴 POP예요. 가운데를 비워 두고 뽑아서 매직으로 가격을 쓰거나, 상품명과 가격을 넣어 바로 뽑을 수 있어요. 상품명은 멀리서도 잘 보이는 둥근 글씨체로, 가격은 손글씨체로 나와요. 그림을 누르면 인쇄 미리보기가 열려요.</p>
   <div class="card">
     <div class="field">
       <label id="tfill-l">바탕색</label>
@@ -746,14 +746,17 @@ function mainPopHTML(st) {
   const period = (st.period || '').trim();
   const pl = [...period].length;
   if (period) top = `<span class="pm-period" style="font-size:${pl > 14 ? 3.8 : pl > 10 ? 4.6 : 6}cqw">${esc(period)}</span>` + top;
-  // 실물 쇼카드처럼 개수와 함께: 1+1은 "2개 10,800원", 2+1은 "3개 8,000원" + "1개 4,000원"
+  // 묶음 가격 강조: 행사가(1개 가격)가 1,500원이면
+  // 2+1은 "3개 4,500원"(줄 긋기) → "3개 3,000원", 1+1은 "2개 3,000원"(줄 긋기) → "2개 1,500원"
   const cnt = st.count && sale > 0 && (st.type === '1+1' || st.type === '2+1');
-  const bundle = cnt && st.type === '2+1' ? `<div class="pm-bundle">3개 ${won(sale * 2)}원</div>` : '';
-  const pre = cnt ? `<i>${st.type === '1+1' ? '2개' : '1개'}</i>` : '';
+  const qty = st.type === '2+1' ? 3 : 2, pay = st.type === '2+1' ? 2 : 1;
+  const one = reg >= sale ? reg : sale; // 1개 정상가 (정상가 칸이 비었거나 행사가보다 작으면 행사가)
+  const bigVal = cnt ? sale * pay : sale;
+  const pre = cnt ? `<i>${qty}개</i>` : '';
   const name = st.name.trim();
   const fs = nameSize(name, !!productImg);
   const unit = unitPrice(st);
-  const saleDigits = won(sale).length;
+  const saleDigits = won(bigVal).length;
   const saleFs = saleDigits > 7 ? 18 : saleDigits > 5 ? 22 : 25;
   return `<div class="pop pm font-${st.font}${st.typeColor === 'yellow' ? ' type-yellow' : ''}" style="--c:${col.c};--c2:${col.c2}">
   <div class="pm-top${period ? ' has-period' : ''}">${top}</div>
@@ -762,9 +765,9 @@ function mainPopHTML(st) {
     ${name ? `<div class="pm-name${productImg ? '' : ' noimg'}" style="font-size:${fs}cqw">${esc(name)}</div>` : ''}
   </div>
   <div class="pm-price">
-    ${reg > 0 && reg !== sale ? `<div class="pm-reg">${cnt && st.type === '2+1' ? '1개 ' : ''}${won(reg)}원</div>` : ''}
-    ${bundle}
-    ${sale > 0 ? `<div class="pm-sale">${pre}<b style="font-size:${st.font === 'pen' ? saleFs * 1.25 : saleFs}cqw">${won(sale)}</b><span>원</span></div>` : ''}
+    ${cnt ? `<div class="pm-reg pm-was">${qty}개 ${won(one * qty)}원</div>`
+      : reg > 0 && reg !== sale ? `<div class="pm-reg">${won(reg)}원</div>` : ''}
+    ${sale > 0 ? `<div class="pm-sale">${pre}<b style="font-size:${st.font === 'pen' ? saleFs * 1.25 : saleFs}cqw">${won(bigVal)}</b><span>원</span></div>` : ''}
     ${unit ? `<div class="pm-unit">${unit}</div>` : ''}
   </div>
   ${st.foot.trim() ? `<div class="pm-foot">${esc(st.foot.trim())}</div>` : ''}
@@ -837,36 +840,41 @@ function centerContent(st, cx, cy, maxW, maxH) {
   const pen = "'Nanum Pen Script', 'Gaegu', cursive";
   // 손글씨체가 얇아서 같은 색 테두리를 둘러 매직펜처럼 굵게 보이게 함
   const txt = (t, x, y, sz, col) => `<text x="${x}" y="${y.toFixed(2)}" font-size="${sz.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${pen}" fill="${col}" stroke="${col}" stroke-width="${(sz * 0.075).toFixed(2)}" stroke-linejoin="round">${esc(t)}</text>`;
-  // 긴 상품명은 두 줄로 나눠 글씨를 크게 (띄어쓰기가 있으면 가운데에 가까운 곳에서, 없으면 글자 수 절반에서)
-  const split = (t) => {
-    if (textEm(t) <= 6.5) return [t];
-    const ch = [...t], mid = ch.length / 2, sp = [];
-    ch.forEach((c, i) => { if (c === ' ' && i > 0 && i < ch.length - 1) sp.push(i); });
+  // 상품명은 멀리서도 또렷하게 읽히도록 둥근 고딕(주아)으로. 주아 한글 폭 ≈ 1em
+  const jua = "'Jua', 'Noto Sans KR', sans-serif", NW = 1.02;
+  const ntxt = (t, x, y, sz) => `<text x="${x}" y="${y.toFixed(2)}" font-size="${sz.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${jua}" fill="${INK}">${esc(t)}</text>`;
+  // 상품명을 한 줄로 둘지 두 줄로 나눌지: 실제 글자 크기를 비교해 더 크게 나오는 쪽을 고름.
+  // 두 줄은 띄어쓰기에서 나누는 것을 먼저 쓰고, 그게 글자 수 절반에서 나눌 때보다 15% 넘게 작아질 때만 절반에서 나눔
+  const layout = (t, cap1, cap2) => {
+    const one = fitSize(t, maxW / NW, cap1);
+    const ch = [...t];
+    if (ch.length < 4) return { ls: [t], sz: one };
+    const fit2 = (ls) => Math.min(...ls.map((l) => fitSize(l, maxW / NW, cap2)));
+    const h = Math.ceil(ch.length / 2), half = [ch.slice(0, h).join(''), ch.slice(h).join('')];
+    let two = half, sz2 = fit2(half);
+    const sp = []; ch.forEach((c, i) => { if (c === ' ' && i > 0 && i < ch.length - 1) sp.push(i); });
     if (sp.length) {
-      const i = sp.reduce((x, y) => (Math.abs(y - mid) < Math.abs(x - mid) ? y : x));
-      // 한쪽이 너무 짧으면(30% 미만) 띄어쓰기 대신 글자 수 절반에서 나눔
-      if (Math.min(i, ch.length - i - 1) >= ch.length * 0.3) return [ch.slice(0, i).join(''), ch.slice(i + 1).join('')];
+      const i = sp.reduce((x, y) => (Math.abs(y - ch.length / 2) < Math.abs(x - ch.length / 2) ? y : x));
+      const byWord = [ch.slice(0, i).join(''), ch.slice(i + 1).join('')], szw = fit2(byWord);
+      if (szw >= sz2 * 0.85) { two = byWord; sz2 = szw; }
     }
-    const i = Math.ceil(mid); return [ch.slice(0, i).join(''), ch.slice(i).join('')];
+    return sz2 > one * 1.05 ? { ls: two, sz: sz2 } : { ls: [t], sz: one };
   };
   if (name && price) {
-    const ls = split(name), ps = fitSize(price, maxW / 0.68, maxH * (ls.length > 1 ? 0.5 : 0.66));
-    if (ls.length > 1) {
-      const a = Math.min(...ls.map((l) => fitSize(l, maxW / 0.7, maxH * 0.42))), b = a;
-      return txt(ls[0], cx, cy - maxH * 0.47, a, INK) + txt(ls[1], cx, cy - maxH * 0.07, b, INK) + txt(price, cx, cy + maxH * 0.37, ps, RED);
+    const L = layout(name, maxH * 0.5, maxH * 0.36);
+    if (L.ls.length > 1) {
+      const ps = fitSize(price, maxW / 0.68, maxH * 0.5);
+      return ntxt(L.ls[0], cx, cy - maxH * 0.46, L.sz) + ntxt(L.ls[1], cx, cy - maxH * 0.08, L.sz) + txt(price, cx, cy + maxH * 0.37, ps, RED);
     }
-    const ns = fitSize(name, maxW / 0.7, maxH * 0.62);
-    return txt(name, cx, cy - maxH * 0.25, ns, INK) + txt(price, cx, cy + maxH * 0.26, ps, RED);
+    const ps = fitSize(price, maxW / 0.68, maxH * 0.66);
+    return ntxt(name, cx, cy - maxH * 0.25, L.sz) + txt(price, cx, cy + maxH * 0.26, ps, RED);
   }
   if (name) {
-    const ls = split(name);
-    if (ls.length > 1) {
-      const a = Math.min(...ls.map((l) => fitSize(l, maxW / 0.7, maxH * 0.52))), b = a;
-      return txt(ls[0], cx, cy - maxH * 0.25, a, INK) + txt(ls[1], cx, cy + maxH * 0.25, b, INK);
-    }
+    const L = layout(name, maxH * 0.8, maxH * 0.42);
+    if (L.ls.length > 1) return ntxt(L.ls[0], cx, cy - maxH * 0.24, L.sz) + ntxt(L.ls[1], cx, cy + maxH * 0.24, L.sz);
+    return ntxt(name, cx, cy, L.sz);
   }
-  const t = name || price;
-  return txt(t, cx, cy, fitSize(t, maxW / 0.7, maxH * 1.05), price ? RED : INK);
+  return txt(price, cx, cy, fitSize(price, maxW / 0.7, maxH * 1.05), RED);
 }
 function bgFill(F, id, cx, cy) {
   return `<defs><radialGradient id="${id}" cx="${(cx / W).toFixed(3)}" cy="${(cy / H).toFixed(3)}" r="0.65"><stop offset="0" stop-color="${F.glow}"/><stop offset="0.4" stop-color="${F.fill}"/><stop offset="1" stop-color="${F.fill}"/></radialGradient></defs>`;
