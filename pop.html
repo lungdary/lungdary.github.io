@@ -567,7 +567,7 @@ dialog.pv::backdrop { background: #0a1222b3; }
 
 <section class="calc" id="templates" aria-labelledby="tpl-h">
   <h2 id="tpl-h">손글씨 쇼카드 (구름·톱니 POP)</h2>
-  <p>문구점에서 파는 형광 쇼카드처럼 생긴 POP예요. 가운데를 비워 두고 뽑아서 매직으로 가격을 쓰거나, 상품명과 가격을 넣어 손글씨체로 바로 뽑을 수 있어요. 그림을 누르면 인쇄 미리보기가 열려요.</p>
+  <p>문구점에서 파는 형광 쇼카드처럼 생긴 POP예요. 가운데를 비워 두고 뽑아서 매직으로 가격을 쓰거나, 상품명과 가격을 넣어 바로 뽑을 수 있어요. 상품명은 멀리서도 잘 보이는 둥근 글씨체로, 가격은 손글씨체로 나와요. 그림을 누르면 인쇄 미리보기가 열려요.</p>
   <div class="card">
     <div class="field">
       <label id="tfill-l">바탕색</label>
@@ -837,36 +837,41 @@ function centerContent(st, cx, cy, maxW, maxH) {
   const pen = "'Nanum Pen Script', 'Gaegu', cursive";
   // 손글씨체가 얇아서 같은 색 테두리를 둘러 매직펜처럼 굵게 보이게 함
   const txt = (t, x, y, sz, col) => `<text x="${x}" y="${y.toFixed(2)}" font-size="${sz.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${pen}" fill="${col}" stroke="${col}" stroke-width="${(sz * 0.075).toFixed(2)}" stroke-linejoin="round">${esc(t)}</text>`;
-  // 긴 상품명은 두 줄로 나눠 글씨를 크게 (띄어쓰기가 있으면 가운데에 가까운 곳에서, 없으면 글자 수 절반에서)
-  const split = (t) => {
-    if (textEm(t) <= 6.5) return [t];
-    const ch = [...t], mid = ch.length / 2, sp = [];
-    ch.forEach((c, i) => { if (c === ' ' && i > 0 && i < ch.length - 1) sp.push(i); });
+  // 상품명은 멀리서도 또렷하게 읽히도록 둥근 고딕(주아)으로. 주아 한글 폭 ≈ 1em
+  const jua = "'Jua', 'Noto Sans KR', sans-serif", NW = 1.02;
+  const ntxt = (t, x, y, sz) => `<text x="${x}" y="${y.toFixed(2)}" font-size="${sz.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="${jua}" fill="${INK}">${esc(t)}</text>`;
+  // 상품명을 한 줄로 둘지 두 줄로 나눌지: 실제 글자 크기를 비교해 더 크게 나오는 쪽을 고름.
+  // 두 줄은 띄어쓰기에서 나누는 것을 먼저 쓰고, 그게 글자 수 절반에서 나눌 때보다 15% 넘게 작아질 때만 절반에서 나눔
+  const layout = (t, cap1, cap2) => {
+    const one = fitSize(t, maxW / NW, cap1);
+    const ch = [...t];
+    if (ch.length < 4) return { ls: [t], sz: one };
+    const fit2 = (ls) => Math.min(...ls.map((l) => fitSize(l, maxW / NW, cap2)));
+    const h = Math.ceil(ch.length / 2), half = [ch.slice(0, h).join(''), ch.slice(h).join('')];
+    let two = half, sz2 = fit2(half);
+    const sp = []; ch.forEach((c, i) => { if (c === ' ' && i > 0 && i < ch.length - 1) sp.push(i); });
     if (sp.length) {
-      const i = sp.reduce((x, y) => (Math.abs(y - mid) < Math.abs(x - mid) ? y : x));
-      // 한쪽이 너무 짧으면(30% 미만) 띄어쓰기 대신 글자 수 절반에서 나눔
-      if (Math.min(i, ch.length - i - 1) >= ch.length * 0.3) return [ch.slice(0, i).join(''), ch.slice(i + 1).join('')];
+      const i = sp.reduce((x, y) => (Math.abs(y - ch.length / 2) < Math.abs(x - ch.length / 2) ? y : x));
+      const byWord = [ch.slice(0, i).join(''), ch.slice(i + 1).join('')], szw = fit2(byWord);
+      if (szw >= sz2 * 0.85) { two = byWord; sz2 = szw; }
     }
-    const i = Math.ceil(mid); return [ch.slice(0, i).join(''), ch.slice(i).join('')];
+    return sz2 > one * 1.05 ? { ls: two, sz: sz2 } : { ls: [t], sz: one };
   };
   if (name && price) {
-    const ls = split(name), ps = fitSize(price, maxW / 0.68, maxH * (ls.length > 1 ? 0.5 : 0.66));
-    if (ls.length > 1) {
-      const a = Math.min(...ls.map((l) => fitSize(l, maxW / 0.7, maxH * 0.42))), b = a;
-      return txt(ls[0], cx, cy - maxH * 0.47, a, INK) + txt(ls[1], cx, cy - maxH * 0.07, b, INK) + txt(price, cx, cy + maxH * 0.37, ps, RED);
+    const L = layout(name, maxH * 0.5, maxH * 0.36);
+    if (L.ls.length > 1) {
+      const ps = fitSize(price, maxW / 0.68, maxH * 0.5);
+      return ntxt(L.ls[0], cx, cy - maxH * 0.46, L.sz) + ntxt(L.ls[1], cx, cy - maxH * 0.08, L.sz) + txt(price, cx, cy + maxH * 0.37, ps, RED);
     }
-    const ns = fitSize(name, maxW / 0.7, maxH * 0.62);
-    return txt(name, cx, cy - maxH * 0.25, ns, INK) + txt(price, cx, cy + maxH * 0.26, ps, RED);
+    const ps = fitSize(price, maxW / 0.68, maxH * 0.66);
+    return ntxt(name, cx, cy - maxH * 0.25, L.sz) + txt(price, cx, cy + maxH * 0.26, ps, RED);
   }
   if (name) {
-    const ls = split(name);
-    if (ls.length > 1) {
-      const a = Math.min(...ls.map((l) => fitSize(l, maxW / 0.7, maxH * 0.52))), b = a;
-      return txt(ls[0], cx, cy - maxH * 0.25, a, INK) + txt(ls[1], cx, cy + maxH * 0.25, b, INK);
-    }
+    const L = layout(name, maxH * 0.8, maxH * 0.42);
+    if (L.ls.length > 1) return ntxt(L.ls[0], cx, cy - maxH * 0.24, L.sz) + ntxt(L.ls[1], cx, cy + maxH * 0.24, L.sz);
+    return ntxt(name, cx, cy, L.sz);
   }
-  const t = name || price;
-  return txt(t, cx, cy, fitSize(t, maxW / 0.7, maxH * 1.05), price ? RED : INK);
+  return txt(price, cx, cy, fitSize(price, maxW / 0.7, maxH * 1.05), RED);
 }
 function bgFill(F, id, cx, cy) {
   return `<defs><radialGradient id="${id}" cx="${(cx / W).toFixed(3)}" cy="${(cy / H).toFixed(3)}" r="0.65"><stop offset="0" stop-color="${F.glow}"/><stop offset="0.4" stop-color="${F.fill}"/><stop offset="1" stop-color="${F.fill}"/></radialGradient></defs>`;
