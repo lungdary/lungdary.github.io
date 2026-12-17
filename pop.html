@@ -404,8 +404,8 @@ dialog.pv::backdrop { background: #0a1222b3; }
 .pm-top.has-period .pm-rate b { font-size: 17cqw; }
 .pm-period { max-width: 42cqw; overflow-wrap: anywhere; align-self: flex-end; margin-bottom: 5cqw; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 6cqw; letter-spacing: -0.02em; }
 .pm.type-yellow .pm-type, .pm.type-yellow .pm-rate b { color: var(--c2); }
-.pm-bundle { font-family: "Noto Sans KR", sans-serif; font-weight: 900; font-size: 8cqw; color: var(--c); line-height: 1.1; }
-.pm-sale i { font-style: normal; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 7cqw; color: #151515; margin-right: 1cqw; }
+.pm-reg.pm-was { font-size: 8cqw; color: #555; text-decoration-thickness: 0.8cqw; }
+.pm-sale i { font-style: normal; font-family: "Noto Sans KR", sans-serif; font-weight: 900; font-size: 9cqw; color: #151515; margin-right: 1cqw; }
 .pm-unit { margin-top: 1.5cqw; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 4.6cqw; background: var(--c2); padding: 0.8cqw 3.5cqw; border-radius: 99cqw; }
 .pm-foot { flex: none; background: #151515; color: #fff; text-align: center; font-family: "Noto Sans KR", sans-serif; font-weight: 700; font-size: 4.2cqw; padding: 2.2cqw 4cqw; }
 .pm.font-pen .pm-type, .pm.font-pen .pm-name, .pm.font-pen .pm-sale, .pm.font-pen .pm-rate b { font-family: "Nanum Pen Script", cursive; }
@@ -516,7 +516,7 @@ dialog.pv::backdrop { background: #0a1222b3; }
           <input type="text" id="f-period" placeholder="예: 12.1~12.31" maxlength="20">
           <span class="hint">위쪽 색 띠 왼쪽에 작게 나와요.</span>
         </div>
-        <label class="check"><input type="checkbox" id="f-count"> <span>1+1·2+1일 때 <strong>개수와 함께</strong> 표시<br><span class="hint" style="color:var(--muted);font-size:0.92rem">1+1은 "2개 10,800원"으로, 2+1은 "3개 8,000원 / 1개 4,000원" 두 줄로 나와요. 2+1은 행사가에 1개 가격을 넣으세요.</span></span></label>
+        <label class="check"><input type="checkbox" id="f-count"> <span>1+1·2+1일 때 <strong>개수와 함께</strong> 표시<br><span class="hint" style="color:var(--muted);font-size:0.92rem">행사가에 <strong>1개 가격</strong>을 넣으세요. 1,500원이면 2+1은 "3개 4,500원"에 줄을 긋고 "3개 3,000원"을 크게, 1+1은 "2개 3,000원"에 줄을 긋고 "2개 1,500원"을 크게 보여 줘요. 정상가 칸을 채우면 그 값으로 원래 가격을 계산해요(실제로 팔던 가격을 넣으세요).</span></span></label>
         <label class="check"><input type="checkbox" id="f-unit"> <span>1+1·2+1일 때 <strong>1개당 가격</strong> 표시<br><span class="hint" style="color:var(--muted);font-size:0.92rem">1+1은 행사가 ÷ 2, 2+1은 행사가 × 2 ÷ 3 (10원 미만 버림)</span></span></label>
         <div class="field">
           <label for="f-foot">아래 띠 문구 (선택)</label>
@@ -746,14 +746,17 @@ function mainPopHTML(st) {
   const period = (st.period || '').trim();
   const pl = [...period].length;
   if (period) top = `<span class="pm-period" style="font-size:${pl > 14 ? 3.8 : pl > 10 ? 4.6 : 6}cqw">${esc(period)}</span>` + top;
-  // 실물 쇼카드처럼 개수와 함께: 1+1은 "2개 10,800원", 2+1은 "3개 8,000원" + "1개 4,000원"
+  // 묶음 가격 강조: 행사가(1개 가격)가 1,500원이면
+  // 2+1은 "3개 4,500원"(줄 긋기) → "3개 3,000원", 1+1은 "2개 3,000원"(줄 긋기) → "2개 1,500원"
   const cnt = st.count && sale > 0 && (st.type === '1+1' || st.type === '2+1');
-  const bundle = cnt && st.type === '2+1' ? `<div class="pm-bundle">3개 ${won(sale * 2)}원</div>` : '';
-  const pre = cnt ? `<i>${st.type === '1+1' ? '2개' : '1개'}</i>` : '';
+  const qty = st.type === '2+1' ? 3 : 2, pay = st.type === '2+1' ? 2 : 1;
+  const one = reg >= sale ? reg : sale; // 1개 정상가 (정상가 칸이 비었거나 행사가보다 작으면 행사가)
+  const bigVal = cnt ? sale * pay : sale;
+  const pre = cnt ? `<i>${qty}개</i>` : '';
   const name = st.name.trim();
   const fs = nameSize(name, !!productImg);
   const unit = unitPrice(st);
-  const saleDigits = won(sale).length;
+  const saleDigits = won(bigVal).length;
   const saleFs = saleDigits > 7 ? 18 : saleDigits > 5 ? 22 : 25;
   return `<div class="pop pm font-${st.font}${st.typeColor === 'yellow' ? ' type-yellow' : ''}" style="--c:${col.c};--c2:${col.c2}">
   <div class="pm-top${period ? ' has-period' : ''}">${top}</div>
@@ -762,9 +765,9 @@ function mainPopHTML(st) {
     ${name ? `<div class="pm-name${productImg ? '' : ' noimg'}" style="font-size:${fs}cqw">${esc(name)}</div>` : ''}
   </div>
   <div class="pm-price">
-    ${reg > 0 && reg !== sale ? `<div class="pm-reg">${cnt && st.type === '2+1' ? '1개 ' : ''}${won(reg)}원</div>` : ''}
-    ${bundle}
-    ${sale > 0 ? `<div class="pm-sale">${pre}<b style="font-size:${st.font === 'pen' ? saleFs * 1.25 : saleFs}cqw">${won(sale)}</b><span>원</span></div>` : ''}
+    ${cnt ? `<div class="pm-reg pm-was">${qty}개 ${won(one * qty)}원</div>`
+      : reg > 0 && reg !== sale ? `<div class="pm-reg">${won(reg)}원</div>` : ''}
+    ${sale > 0 ? `<div class="pm-sale">${pre}<b style="font-size:${st.font === 'pen' ? saleFs * 1.25 : saleFs}cqw">${won(bigVal)}</b><span>원</span></div>` : ''}
     ${unit ? `<div class="pm-unit">${unit}</div>` : ''}
   </div>
   ${st.foot.trim() ? `<div class="pm-foot">${esc(st.foot.trim())}</div>` : ''}
