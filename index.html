@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>편의점 인건비 계산기 - 주휴수당·4대보험·퇴직금 (2026·2027년)</title>
-<meta name="description" content="편의점 사장님을 위한 알바 인건비, 주휴수당, 퇴직금 계산기. 2026년·2027년 최저임금 기준으로 바로 계산하고 계산 방법도 함께 확인하세요.">
+<meta name="description" content="편의점 사장님을 위한 무료 도구. 알바 주휴수당·월 인건비·퇴직금을 2026·2027년 기준으로 계산하고, 1+1·2+1 행사 POP도 만들어 인쇄하세요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
@@ -281,12 +281,38 @@ nav.toc { border-bottom: 0; }
 .site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
 .chip:hover, .chip:focus-visible { color: var(--on-pop); }
 </style>
+<style id="pop-promo">
+.lead { word-break: keep-all; }
+/* 첫 화면의 행사 POP 만들기 바로가기 */
+.pop-promo { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 20px 28px; padding: 24px; border-radius: 22px; background: var(--surface); color: var(--fg); box-shadow: var(--shadow); text-decoration: none; word-break: keep-all; }
+.pop-promo:hover, .pop-promo:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pop-promo .pp-text { display: grid; gap: 10px; justify-items: start; }
+.pop-promo .pp-title { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: clamp(1.55rem, 5.5vw, 2rem); line-height: 1.2; }
+.pop-promo .pp-title::before { content: none; }
+.pop-promo .pp-desc { margin: 0; font-size: 1.06rem; line-height: 1.65; }
+.pop-promo .pp-go { padding: 11px 22px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1.06rem; }
+.pp-art { width: 150px; background: #fff; color: #1b1b1b; border-radius: 4px; overflow: hidden; text-align: center; font-family: var(--font-display); line-height: 1.2; box-shadow: 0 0 0 1px #10213f1f, 0 8px 16px -8px #10213f66; }
+.pp-art b { display: block; padding: 10px 0 8px; background: #e8262d; color: #fff; font-weight: 400; font-size: 2.7rem; line-height: 1; }
+.pp-art span { display: block; padding-top: 14px; font-size: 1.1rem; }
+.pp-art strong { display: block; padding: 2px 0 16px; color: #d81f26; font-weight: 400; font-size: 1.5rem; }
+@media (max-width: 560px) {
+  .pop-promo { grid-template-columns: 1fr auto; gap: 14px; padding: 18px; }
+  .pop-promo .pp-text { display: contents; }
+  .pop-promo .pp-title { grid-area: 1 / 1; }
+  .pp-art { grid-area: 1 / 2; width: 96px; }
+  .pp-art b { font-size: 1.7rem; padding: 7px 0 5px; }
+  .pp-art span { font-size: 0.95rem; padding-top: 7px; }
+  .pp-art strong { font-size: 1rem; padding-bottom: 8px; }
+  .pop-promo .pp-desc, .pop-promo .pp-go { grid-column: 1 / -1; }
+  .pop-promo .pp-go { justify-self: stretch; text-align: center; }
+}
+</style>
 
 <link rel="canonical" href="https://lungdary.github.io/">
 <meta property="og:url" content="https://lungdary.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="편의점 인건비 계산기">
-<meta property="og:description" content="알바 주휴수당, 월 인건비, 4대보험, 퇴직금을 2026·2027년 기준으로 바로 계산하세요.">
+<meta property="og:description" content="알바 주휴수당, 월 인건비, 4대보험, 퇴직금을 2026·2027년 기준으로 바로 계산하고, 행사 POP도 무료로 만드세요.">
 <!-- 애드센스 승인 후 여기에 애드센스 코드를 넣습니다 -->
 <style>
 .site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
@@ -301,6 +327,16 @@ nav.toc { border-bottom: 0; }
     <h1>편의점 인건비 계산기</h1>
     <p class="lead">알바 한 명을 쓸 때 한 달에 실제로 얼마가 드는지, 주휴수당과 4대보험은 얼마인지, 퇴직금은 얼마를 준비해야 하는지 한 페이지에서 계산합니다. 숫자를 바꾸면 결과가 바로 바뀝니다.</p>
   </header>
+
+  <!-- 행사 POP 만들기 바로가기 -->
+  <a class="pop-promo" href="pop.html">
+    <div class="pp-art" aria-hidden="true"><b>1+1</b><span>바나나우유</span><strong>2개 1,500원</strong></div>
+    <div class="pp-text">
+      <h2 class="pp-title">행사 POP 만들기</h2>
+      <p class="pp-desc">1+1, 2+1, 할인 행사 POP를 직접 만들어 A4나 A5로 인쇄하세요. 무료이고 회원가입도 없습니다.</p>
+      <span class="pp-go">POP 만들러 가기</span>
+    </div>
+  </a>
 
   <nav class="toc" aria-label="계산기 바로가기">
     <a href="#juhyu">주휴수당</a>
