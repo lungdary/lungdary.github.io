@@ -282,7 +282,8 @@ nav.toc { border-bottom: 0; }
 .chip:hover, .chip:focus-visible { color: var(--on-pop); }
 </style>
 
-<link rel="canonical" href="https://lungdary.github.io/storecal/">
+<link rel="canonical" href="https://lungdary.github.io/">
+<meta property="og:url" content="https://lungdary.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="편의점 인건비 계산기">
 <meta property="og:description" content="알바 주휴수당, 월 인건비, 4대보험, 퇴직금을 2026·2027년 기준으로 바로 계산하세요.">
@@ -652,7 +653,7 @@ nav.toc { border-bottom: 0; }
     <a href="wiyakgeum.html">폐업·위약금 알아보기</a>
     <a href="about.html">운영자 소개</a>
     <a href="privacy.html">개인정보처리방침</a>
-    <a href="https://github.com/lungdary/storecal/issues" target="_blank" rel="noopener">문의하기</a>
+    <a href="https://github.com/lungdary/lungdary.github.io/issues" target="_blank" rel="noopener">문의하기</a>
   </nav>
 </div>
 
@@ -858,7 +859,7 @@ nav.toc { border-bottom: 0; }
         if (el.classList.contains('r-line') || el.classList.contains('r-total')) lines.push(el.children[0].textContent + ': ' + el.children[1].textContent);
         else if (el.textContent.trim()) lines.push(el.textContent.trim());
       });
-      lines.push('', '출처: 편의점 인건비 계산기 https://lungdary.github.io/storecal/');
+      lines.push('', '출처: 편의점 인건비 계산기 https://lungdary.github.io/');
       var text = lines.join('\n'), old = btn.textContent;
       function done(ok) { btn.textContent = ok ? '복사됨' : '복사 실패'; setTimeout(function () { btn.textContent = old; }, 1500); }
       function fallback() {

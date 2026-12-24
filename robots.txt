@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://lungdary.github.io/storecal/sitemap.xml
+Sitemap: https://lungdary.github.io/sitemap.xml
