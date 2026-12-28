@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>편의점 알바 4대보험 가입 조건·두루누리 지원·사장님 부담금 (2026~2027년)</title>
-<meta name="description" content="알바 4대보험 가입 조건(월 60시간·주 15시간 기준)과 2026년 요율, 사장님·직원 부담금 계산 예시를 정리했습니다. 두루누리 사회보험료 지원(80%) 대상과 신청 방법, 초단시간·수습·미가입 불이익까지 쉽게 설명합니다.">
+<meta name="description" content="알바 4대보험 가입 조건(월 60시간·주 15시간)과 2027년부터 월 보수로 바뀌는 고용보험 기준, 2026년 요율과 사장님·직원 부담금 계산 예시, 두루누리 80% 지원 신청 방법까지 쉽게 정리했습니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
@@ -163,7 +163,7 @@ section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-t
 .card { display: flex; flex-direction: column; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
-.field input[type="number"], .field input[type="date"] { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.field input[type="number"], .field input[type="date"], .field select { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .row2 > * { min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -240,7 +240,8 @@ h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
 .card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
 .field label { font-weight: 700; font-size: 0.92rem; }
 .field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
-.field input:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.field select { font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible, .field select:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
 .chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
 .chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
@@ -289,7 +290,7 @@ nav.toc { border-bottom: 0; }
 <link rel="canonical" href="https://lungdary.github.io/boheom.html">
 <meta property="og:type" content="article">
 <meta property="og:title" content="편의점 알바 4대보험, 사장님이 꼭 알아야 할 가입 조건과 두루누리 지원">
-<meta property="og:description" content="월 60시간 가입 기준, 2026년 4대보험 요율과 사장님·직원 부담 계산 예시, 두루누리 80% 지원 조건과 신청 방법 정리">
+<meta property="og:description" content="월 60시간 가입 기준과 2027년 고용보험 새 기준, 2026년 4대보험 요율과 사장님·직원 부담 계산 예시, 두루누리 80% 지원 조건과 신청 방법 정리">
 <meta property="og:url" content="https://lungdary.github.io/boheom.html">
 <style>
 /* 글 페이지: 어르신도 읽기 쉽게 글자를 키우고 줄 간격을 넓힘 */
@@ -317,7 +318,15 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
    "name": "주 15시간 미만 알바도 4대보험에 가입해야 하나요?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "국민연금·건강보험·고용보험은 월 60시간 미만이면 원칙적으로 의무가 아닙니다. 하지만 산재보험은 근무시간과 관계없이 적용되고, 같은 매장에서 3개월 이상 계속 일하면 고용보험도 가입해야 합니다."
+    "text": "국민연금·건강보험은 월 60시간 미만이면 원칙적으로 의무가 아닙니다. 하지만 산재보험은 근무시간과 관계없이 적용되고, 같은 매장에서 3개월 이상 계속 일하면 고용보험도 가입해야 합니다. 2027년부터는 3개월 미만이라도 월 보수가 기준 금액(정부안 80만원) 이상이면 고용보험 가입 대상입니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "2027년부터 월급이 80만원보다 적으면 고용보험에 안 들어도 되나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "꼭 그렇지는 않습니다. 월급이 적어도 같은 매장에서 3개월 이상 계속 일하면 가입 대상입니다. 이미 고용보험에 가입한 직원은 중간에 월급이 줄어도 그만둘 때까지 가입이 유지됩니다. 80만원은 정부안 금액이고, 2026년 12월 28일 현재 최종 확정됐는지는 확인하지 못했습니다."
    }
   },
   {
@@ -376,7 +385,7 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
 <body>
 <div class="wrap">
 <header>
-  <div class="badge-row"><span class="badge">2026년 요율 기준</span><span class="badge">두루누리 80% 지원</span><span class="badge">2026년 12월 15일 확인</span></div>
+  <div class="badge-row"><span class="badge">2026년 요율 기준</span><span class="badge">두루누리 80% 지원</span><span class="badge">2026년 12월 28일 고용보험 확인</span></div>
   <h1>편의점 알바 4대보험, 사장님이 꼭 알아야 할 가입 조건과 두루누리 지원</h1>
   <p class="lead">아르바이트도 4대보험에 가입해야 하는지, 사장님은 한 달에 얼마를 내는지, 두루누리 지원은 어떻게 받는지를 공식 자료로 확인해서 쉽게 정리했습니다.</p>
 </header>
@@ -384,6 +393,7 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
 <nav class="toc" aria-label="글 목차">
   <a href="#summary">한 줄 요약</a>
   <a href="#condition">가입 조건</a>
+  <a href="#emp2027">2027년 고용보험</a>
   <a href="#rate">요율·계산 예시</a>
   <a href="#durunuri">두루누리 지원</a>
   <a href="#cases">헷갈리는 경우</a>
@@ -396,7 +406,7 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
   <h2>알바 4대보험, 한 줄 요약</h2>
   <div class="explain">
     <div class="key">
-      <p>한 달에 60시간 이상(대략 주 15시간 이상) 일하기로 한 알바는 4대보험 가입 대상입니다. 산재보험은 하루만 일해도 적용됩니다.</p>
+      <p>한 달에 60시간 이상(대략 주 15시간 이상) 일하기로 한 알바는 4대보험 가입 대상입니다. 산재보험은 하루만 일해도 적용됩니다. <strong>고용보험은 2027년 1월 1일부터</strong> 근무시간이 아니라 월 보수로 판단합니다.</p>
     </div>
     <p>4대보험은 <strong>국민연금, 건강보험, 고용보험, 산재보험</strong> 네 가지입니다. 장기요양보험료는 건강보험료와 함께 냅니다.</p>
     <ul>
@@ -410,13 +420,13 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
 <section class="calc" id="condition">
   <h2>아르바이트 4대보험 가입 조건</h2>
   <div class="explain">
-    <p>보험마다 기준이 조금씩 다릅니다. 핵심은 <strong>"한 달 60시간"</strong>입니다.</p>
+    <p>보험마다 기준이 조금씩 다릅니다. 핵심은 <strong>"한 달 60시간"</strong>입니다. 다만 고용보험은 2027년부터 월 보수로 봅니다.</p>
     <div class="table-wrap">
       <table class="multi">
         <thead><tr><th>보험</th><th>가입 대상 (2026년 기준)</th></tr></thead>
         <tbody>
           <tr><td>산재보험</td><td><strong>모든 근로자</strong>. 근무시간·기간과 관계없이 적용</td></tr>
-          <tr><td>고용보험</td><td>월 60시간 이상(주 15시간 이상) 일하는 직원. 60시간 미만이어도 <strong>3개월 이상 계속</strong> 일하면 가입 (2026년 기준, 2027년 변경은 아래 참고)</td></tr>
+          <tr><td>고용보험</td><td>월 60시간 이상(주 15시간 이상) 일하는 직원. 60시간 미만이어도 <strong>3개월 이상 계속</strong> 일하면 가입 (2027년부터는 <a href="#emp2027">월 보수 기준</a>)</td></tr>
           <tr><td>건강보험</td><td>월 60시간 이상 일하는 직원 (1개월 미만 일용직 등은 제외)</td></tr>
           <tr><td>국민연금</td><td>만 18세 이상 60세 미만이고, 1개월 이상 일하면서 월 60시간 이상 일하는 직원. 60시간 미만이어도 <strong>월 소득 220만원 이상</strong>이면 가입</td></tr>
         </tbody>
@@ -425,7 +435,7 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
     <h3>단시간 근로자 4대보험, 이렇게 보세요</h3>
     <ul>
       <li>하루 3시간 × 주 5일(주 15시간)이면 한 달 약 65시간이라 <strong>가입 대상</strong>입니다.</li>
-      <li>하루 4시간 × 주 3일(주 12시간)이면 한 달 약 52시간이라 <strong>산재보험만</strong> 의무입니다. 다만 <strong>3개월 넘게</strong> 계속 일하면 고용보험도 가입해야 합니다.</li>
+      <li>하루 4시간 × 주 3일(주 12시간)이면 한 달 약 52시간이라 <strong>산재보험만</strong> 의무입니다. 다만 <strong>3개월 이상</strong> 계속 일하면 고용보험도 가입해야 합니다.</li>
       <li>"60시간"은 근로계약서에 정한 일하는 시간(소정근로시간)으로 봅니다.</li>
     </ul>
     <h3>나이 기준</h3>
@@ -433,7 +443,40 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
       <li><strong>국민연금</strong>은 만 18세 이상 60세 미만이 의무 가입 대상입니다. 만 18세 미만 알바는 따로 기준이 있으니 국민연금공단(국번 없이 1355)에 확인하세요.</li>
       <li><strong>고용보험</strong>은 만 65세 이후에 새로 고용된 사람에게 실업급여·육아휴직급여 부분을 적용하지 않습니다(고용보험법 제10조). 이때 직원 몫 고용보험료는 없고, 사장님은 고용안정·직업능력개발 보험료(0.25%)만 냅니다.</li>
     </ul>
-    <p class="small"><strong>2027년 변경 예정</strong>: 고용보험 가입 기준이 근무시간(월 60시간)에서 <strong>소득(월 보수 80만원 이상)</strong>으로 바뀝니다. 법 개정은 끝났고 2027년 1월 1일부터 시행됩니다. 다만 '월 80만원'은 시행령안에 나온 금액이라, 2026년 12월 15일 현재 확정(공포) 여부는 확인하지 못했습니다. 확정되면 이 글에 반영하겠습니다. 국민연금·건강보험의 60시간 기준은 바뀌지 않습니다.</p>
+  </div>
+</section>
+
+<section class="calc" id="emp2027">
+  <h2>2027년 고용보험, 월 보수로 가입 대상을 정합니다</h2>
+  <div class="explain">
+    <div class="key">
+      <p>2027년 1월 1일부터 고용보험은 "몇 시간 일하나"가 아니라 "한 달에 얼마를 받나"로 가입 대상을 정합니다.</p>
+    </div>
+    <p>법은 이미 바뀌었습니다(고용보험법 제10조, 2026년 3월 17일 공포). 다만 기준 금액인 <strong>월 80만원</strong>은 정부가 2026년 7월에 내놓은 시행령안의 금액입니다. <strong>2026년 12월 28일 현재 최종 확정됐는지는 확인하지 못했습니다.</strong> 확정되면 이 글과 계산기에 반영하겠습니다.</p>
+    <h3>2027년부터 고용보험에 가입하는 직원</h3>
+    <p>아래 가운데 <strong>하나만 해당해도</strong> 가입 대상입니다.</p>
+    <ul>
+      <li>한 달 보수가 기준 금액 이상인 직원 (정부안 <strong>월 80만원</strong>)</li>
+      <li>보수가 적어도 같은 매장에서 <strong>3개월 이상 계속</strong> 일하는 직원</li>
+      <li>일용근로자 (1개월 미만 동안 고용된 사람)</li>
+      <li>두 곳 이상에서 일하고 보수를 합치면 기준 금액 이상인 직원 (<strong>직원 본인이 신청</strong>한 경우)</li>
+    </ul>
+    <p>"보수"는 근로소득에서 세금을 매기지 않는 금액(비과세)을 뺀 것입니다. 주휴수당은 보수에 들어갑니다.</p>
+    <h3>예시: 2027년 최저시급 10,700원, 80만원으로 확정된다면</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>근무시간</th><th>한 달 보수</th><th>80만원</th></tr></thead>
+        <tbody>
+          <tr><td>주 15시간</td><td class="num">약 83만 7천원</td><td class="num">이상</td></tr>
+          <tr><td>주 14시간</td><td class="num">약 65만 1천원</td><td class="num">미만</td></tr>
+          <tr><td>주 12시간</td><td class="num">약 55만 8천원</td><td class="num">미만</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">한 달을 평균 4.345주로 계산했습니다. 주 15시간은 주휴수당을 넣은 금액이고, 14시간과 12시간은 주휴수당이 없습니다. 80만원 미만이어도 3개월 이상 계속 일하면 가입 대상입니다.</p>
+    <h3>이미 가입한 직원은 그대로입니다</h3>
+    <p>2027년 1월 1일 전에 고용보험에 가입한 직원은 보수가 새 기준보다 적어도 <strong>그만둘 때까지 가입이 유지</strong>됩니다. 2027년 이후에 가입한 직원도 일하는 중에 보수가 기준보다 줄었다고 해서 빠지지 않습니다.</p>
+    <p>국민연금과 건강보험은 <strong>월 60시간 기준 그대로</strong>입니다.</p>
   </div>
 </section>
 
@@ -554,7 +597,7 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
   <h2>헷갈리는 경우: 초단시간·수습·입사일·미가입</h2>
   <div class="explain">
     <h3>주 15시간 미만 초단시간 알바</h3>
-    <p>월 60시간 미만이면 국민연금·건강보험·고용보험은 원칙적으로 의무가 아닙니다. 하지만 <strong>산재보험은 그대로 적용</strong>되고, <strong>3개월 이상 계속</strong> 일하면 고용보험은 가입해야 합니다.</p>
+    <p>월 60시간 미만이면 국민연금·건강보험은 원칙적으로 의무가 아닙니다. 하지만 <strong>산재보험은 그대로 적용</strong>되고, <strong>3개월 이상 계속</strong> 일하면 고용보험은 가입해야 합니다. 3개월 미만이라도 2027년부터는 <a href="#emp2027">월 보수</a>가 기준 금액 이상이면 고용보험에 가입해야 합니다.</p>
 
     <h3>수습 기간</h3>
     <p>4대보험 법령의 가입 제외 대상에 <strong>"수습"은 없습니다.</strong> 수습 중이어도 위의 가입 조건을 채우면 첫 출근일부터 가입 대상입니다.</p>
@@ -582,7 +625,8 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
 <section class="calc" id="faq">
   <h2>알바 4대보험 자주 묻는 질문</h2>
   <div class="faq">
-    <details><summary>주 15시간 미만 알바도 4대보험에 가입해야 하나요?</summary><p>국민연금·건강보험·고용보험은 월 60시간 미만이면 원칙적으로 의무가 아닙니다. 하지만 산재보험은 근무시간과 관계없이 적용되고, 같은 매장에서 3개월 이상 계속 일하면 고용보험도 가입해야 합니다.</p></details>
+    <details><summary>주 15시간 미만 알바도 4대보험에 가입해야 하나요?</summary><p>국민연금·건강보험은 월 60시간 미만이면 원칙적으로 의무가 아닙니다. 하지만 산재보험은 근무시간과 관계없이 적용되고, 같은 매장에서 3개월 이상 계속 일하면 고용보험도 가입해야 합니다. 2027년부터는 3개월 미만이라도 월 보수가 기준 금액(정부안 80만원) 이상이면 고용보험 가입 대상입니다.</p></details>
+    <details><summary>2027년부터 월급이 80만원보다 적으면 고용보험에 안 들어도 되나요?</summary><p>꼭 그렇지는 않습니다. 월급이 적어도 같은 매장에서 3개월 이상 계속 일하면 가입 대상입니다. 이미 고용보험에 가입한 직원은 중간에 월급이 줄어도 그만둘 때까지 가입이 유지됩니다. 80만원은 정부안 금액이고, 2026년 12월 28일 현재 최종 확정됐는지는 확인하지 못했습니다.</p></details>
     <details><summary>알바가 4대보험을 빼 달라고 하면 안 해도 되나요?</summary><p>가입 조건을 채운 직원은 법에 따라 당연히 가입하는 대상이라, 직원이 원한다고 빼 주는 규정은 없습니다. 나중에 적발되면 직원 몫까지 사장님 앞으로 최대 3년 치가 고지될 수 있습니다.</p></details>
     <details><summary>2026년 4대보험 사장님 부담률은 얼마인가요?</summary><p>국민연금 4.75%, 건강보험 3.595%, 장기요양은 건강보험료의 13.14% 중 절반, 고용보험 1.15%(실업급여 0.9% + 고용안정·직업능력개발 0.25%, 150명 미만 기준), 산재보험은 업종별 요율 전액입니다. 도소매·음식·숙박업 산재보험료율은 출퇴근재해 요율을 더해 0.86%입니다.</p></details>
     <details><summary>두루누리 지원은 사장님도 받나요?</summary><p>네. 국민연금·고용보험료의 80%를 사장님 몫과 직원 몫 모두 지원합니다(2026년 기준). 직원 1명당 최대 36개월이고, 다음 달 고지서에서 빼 주는 방식입니다. 2027년 지원율은 바뀔 수 있으니 신청 전에 확인하세요.</p></details>
@@ -623,6 +667,11 @@ header h1, .article { word-break: keep-all; overflow-wrap: anywhere; }
     <li><a href="https://www.newsis.com/view/NISX20260522_0003641690" target="_blank" rel="noopener">뉴시스, 고용·산재보험만 가입해주겠다는 회사…문제 없나요? (2026.5.23)</a></li>
     <li><a href="https://korea.legal/wiki/%ea%b5%ad%eb%af%bc%ea%b1%b4%ea%b0%95%eb%b3%b4%ed%97%98%eb%b2%95-%ec%a0%9c69%ec%a1%b0/" target="_blank" rel="noopener">국민건강보험법 제69조(보험료) 조문</a></li>
     <li><a href="https://www.labor21.kr/2026/09/04.php" target="_blank" rel="noopener">고용노동부 웹진 월간 내일, 소득기반 고용보험 월 보수 80만원 기준 (2026년 9월호)</a></li>
+    <li><a href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19649" target="_blank" rel="noopener">고용노동부 보도자료, 소득기반 고용보험 입법예고 (2026.7.10)</a></li>
+    <li><a href="https://www.law.go.kr/lsInfoP.do?efYd=20270101&amp;lsiSeq=284449" target="_blank" rel="noopener">국가법령정보센터, 고용보험법 제10조 (2027.1.1 시행)</a></li>
+    <li><a href="https://lawplayer.com/kr/act/001761" target="_blank" rel="noopener">LawPlayer, 고용보험법 제10조와 부칙 제21473호 조문 (시행일·기존 가입자 경과조치)</a></li>
+    <li><a href="https://taxlabornews.co.kr/articles/tax-31.html" target="_blank" rel="noopener">세무노무신문, 고용보험 월 보수 기준과 보수의 뜻·합산 신청 (2026년 12월)</a></li>
+    <li><a href="https://www.etoday.co.kr/news/view/2665530" target="_blank" rel="noopener">이투데이, 알바 고용보험 가입기준은 '월 80만원' (노무사 칼럼, 2026.12.28)</a></li>
     <li><a href="https://www.korea.kr/news/customizedNewsView.do?newsId=148943218" target="_blank" rel="noopener">정책브리핑, 두루누리 사회보험료 지원 (신청일 직전 1년 가입 이력 기준, 2025.5.19)</a></li>
     <li><a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1306621_1118.html" target="_blank" rel="noopener">복지로(고용노동부 제공), 두루누리 사회보험료 지원사업 신청 방법</a></li>
     <li><a href="https://www.imaeil.com/page/view/2026101600125624703" target="_blank" rel="noopener">매일신문, 2026년 두루누리 지원 기준·230만원 산정 기준·최대 지원액 (2026.10.18)</a></li>
