@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>알바 근무표 만들기 - 편의점 스케줄표 무료 인쇄·주휴수당 계산</title>
-<meta name="description" content="편의점 알바 근무표를 가입 없이 무료로 만들고 A4로 인쇄하세요. 주 15시간 주휴수당 대상, 휴게시간, 예상 월 인건비를 2026·2027년 최저임금 기준으로 바로 계산합니다.">
+<meta name="description" content="편의점 알바 근무표를 가입 없이 무료로 만들고 A4로 인쇄하세요. 주 15시간 주휴수당 대상, 휴게시간, 예상 월 인건비를 2027년 최저임금 기준으로 바로 계산합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
@@ -163,7 +163,7 @@ section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-t
 .card { display: flex; flex-direction: column; gap: 16px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
-.field input[type="number"], .field input[type="date"] { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.field input[type="number"], .field input[type="date"], .field select { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .row2 > * { min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -240,7 +240,8 @@ h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
 .card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
 .field label { font-weight: 700; font-size: 0.92rem; }
 .field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
-.field input:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.field select { font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible, .field select:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
 .chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
 .chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
@@ -467,7 +468,7 @@ header h1, .lead, .article, .gm { word-break: keep-all; overflow-wrap: anywhere;
     <div class="field">
       <label for="g-wage">기본 시급 (원)</label>
       <input type="number" id="g-wage" min="0" step="10" inputmode="numeric">
-      <div class="chips"><button type="button" class="chip" data-wage="10320">2026년 최저 10,320</button><button type="button" class="chip" data-wage="10700">2027년 최저 10,700</button></div>
+      <div class="chips"><button type="button" class="chip" data-wage="10700">2027년 최저 10,700</button><button type="button" class="chip" data-wage="10320">2026년 최저 10,320</button></div>
     </div>
     <label class="check"><input type="checkbox" id="g-five"> <span>직원이 늘 5명 이상인 매장이에요 (야간 50% 더하기)</span></label>
     <label class="check"><input type="checkbox" id="g-24"> <span>24시간 매장이에요 (아무도 없는 시간 찾기)</span></label>
@@ -530,7 +531,7 @@ header h1, .lead, .article, .gm { word-break: keep-all; overflow-wrap: anywhere;
       <li>4대보험, 퇴직금, 소득세는 들어 있지 않습니다.</li>
     </ul>
     <h3>4대보험 확인</h3>
-    <p>한 달 60시간 이상 일하면 국민연금과 건강보험 가입 대상인지 확인해야 합니다. 고용보험은 2027년 1월 1일부터 근무시간이 아니라 <strong>월 보수(월급 금액)</strong>로 가입 대상을 정합니다. 정부안은 월 80만원 이상이지만, 최종 확정됐는지는 확인하지 못했습니다. 월급이 기준보다 적더라도 같은 매장에서 <strong>3개월 이상 계속</strong> 일하면 고용보험 가입 대상입니다. 자세한 내용은 <a href="boheom.html">4대보험·두루누리 알아보기</a>에 있습니다.</p>
+    <p>한 달 60시간 이상 일하면 국민연금과 건강보험 가입 대상인지 확인해야 합니다. 고용보험은 2027년 1월 1일부터 근무시간이 아니라 <strong>월 보수(월급 금액) 80만원 이상</strong>인지로 가입 대상을 정합니다. 월급이 80만원보다 적더라도 같은 매장에서 <strong>3개월 이상 계속</strong> 일하면 고용보험 가입 대상입니다. 자세한 내용은 <a href="boheom.html">4대보험·두루누리 알아보기</a>에 있습니다.</p>
     <h3>대타를 쓴 주</h3>
     <p>이 근무표는 <strong>매주 반복되는 근무</strong>를 기준으로 계산합니다. 대타나 추가 근무로 15시간을 넘긴 주에 주휴수당이 생기는지는 상담 기관과 노무사의 답이 서로 다릅니다. 고용노동부 상담센터(국번 없이 1350)에 확인하세요.</p>
   </div>
@@ -570,12 +571,13 @@ header h1, .lead, .article, .gm { word-break: keep-all; overflow-wrap: anywhere;
     <li><a href="https://www.moel.go.kr/faq/faqView.do?seqRepeat=63" target="_blank" rel="noopener">고용노동부 자주 하는 질문, 법정 근로시간 (주 52시간·휴게시간)</a></li>
     <li><a href="https://www.korea.kr/multi/visualNewsView.do?newsId=148886675" target="_blank" rel="noopener">정책브리핑(고용노동부), 사장님이 알아야 할 7가지 노동법 ② 근로시간편 (2021.4.26)</a></li>
     <li><a href="https://eiec.kdi.re.kr/policy/materialView.do?num=291054" target="_blank" rel="noopener">고용노동부 보도자료(KDI 게재), 4시간 근무 휴게시간 선택 (2026.12.9)</a></li>
-    <li><a href="https://www.mt.co.kr/economy/2026/08/05/2026080510345937847" target="_blank" rel="noopener">머니투데이, 2027년 최저임금 10,700원 확정 (2026.8.5)</a></li>
+    <li><a href="https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19744" target="_blank" rel="noopener">고용노동부 보도자료, 2027년 최저임금 시간급 10,700원·월 2,236,300원 (2026.8.5 고시)</a></li>
+    <li><a href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20490" target="_blank" rel="noopener">고용노동부 보도자료, 고용보험 월 보수 80만원 기준·실업급여 보험료율 2.0% 국무회의 의결 (2026.12.29)</a></li>
     <li><a href="https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=5056" target="_blank" rel="noopener">택스넷, 일용직·초단시간 근로자 4대보험 가입 판정 기준 (2026.9.14)</a></li>
     <li><a href="https://www.findsemusa.com/labor/consult/consultView.do?qidx=12820" target="_blank" rel="noopener">노무사 상담 답변, 추가 근무와 주휴수당 (2025.12)</a></li>
     <li><a href="https://www.albamon.com/alba-talk/labor-consultation/46263" target="_blank" rel="noopener">청소년청년근로권익센터 답변, 대타와 주휴수당 (2024.1.15)</a></li>
   </ul>
-  <p>이 근무표의 계산은 참고용이며 법률 자문이 아닙니다. 실제 사례는 고용노동부 상담센터(국번 없이 1350)나 노무사에게 확인하세요. 마지막 확인일: 2026년 12월 28일.</p>
+  <p>이 근무표의 계산은 참고용이며 법률 자문이 아닙니다. 실제 사례는 고용노동부 상담센터(국번 없이 1350)나 노무사에게 확인하세요. 마지막 확인일: 2026년 12월 30일.</p>
 </footer>
 
 <script>
@@ -620,7 +622,7 @@ header h1, .lead, .article, .gm { word-break: keep-all; overflow-wrap: anywhere;
   function person(name, days, sh) {
     return { id: ++seq, name: name, wage: '', owner: false, own: false, days: DAYS.map(function (_, i) { return days.indexOf(i) >= 0; }), one: sh, diff: false, per: DAYS.map(function () { return shift(sh.s, sh.e, sh.r); }) };
   }
-  function base() { return { wage: String(new Date().getFullYear() >= 2027 ? MIN27 : MIN26), five: false, all24: false, title: '우리 매장 근무표', from: '', memo: '', staff: [] }; }
+  function base() { return { wage: String(MIN27), five: false, all24: false, title: '우리 매장 근무표', from: '', memo: '', staff: [] }; }
   function sample() {
     var s = base();
     s.staff = [person('직원 가', [0, 1, 2, 3, 4], shift(540, 900, 30)), person('직원 나', [5, 6], shift(540, 1020, 60)), person('직원 다', [5, 6], shift(1320, 480, 60))];
