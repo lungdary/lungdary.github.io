@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>알바 근무표 만들기 - 편의점 스케줄표 무료 인쇄·주휴수당 계산</title>
+<meta name="description" content="편의점 알바 근무표를 가입 없이 무료로 만들고 A4로 인쇄하세요. 주 15시간 주휴수당 대상, 휴게시간, 예상 월 인건비를 2027년 최저임금 기준으로 바로 계산합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: 한 열 문서형. 각 계산기는 입력 카드 + 영수증 모양 결과, 아래에 설명 글 */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --paper: #fffdf7;
+  --fg: #1b2230;
+  --muted: #5b6475;
+  --line: #dde1e8;
+  --accent: #1d4ed8;
+  --accent-soft: #e6edfd;
+  --ok: #0f7a4a;
+  --ok-soft: #e3f4ec;
+  --warn: #a45a00;
+  --warn-soft: #fdf1e1;
+  --font-display: "IBM Plex Sans KR", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+    --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+    --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #181e28; --paper: #1d2430; --fg: #e7eaf0; --muted: #9aa3b4;
+  --line: #2c3544; --accent: #7aa2ff; --accent-soft: #1d2a47; --ok: #5fd39a; --ok-soft: #15302a;
+  --warn: #f0b25c; --warn-soft: #3a2a14; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 32px 64px; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+a { color: var(--accent); }
+.lead { color: var(--muted); max-width: 62ch; }
+header { display: flex; flex-direction: column; gap: 12px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.badge { font-size: 0.8rem; letter-spacing: 0.02em; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+nav.toc {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  display: flex; gap: 4px; overflow-x: auto; padding-block: 8px;
+}
+nav.toc a { white-space: nowrap; text-decoration: none; color: var(--fg); padding: 6px 12px; border-radius: 8px; font-weight: 500; font-size: 0.95rem; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 64px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-weight: 500; font-size: 0.92rem; }
+.field .hint { font-size: 0.8rem; color: var(--muted); }
+.field input[type="number"], .field input[type="date"] {
+  width: 100%; font: inherit; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.inline-row { display: flex; gap: 8px; align-items: center; }
+.inline-row input { flex: 1; min-width: 0; }
+.tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; font-family: var(--font-body); }
+.tool-btn { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+.tool-btn:hover, .tool-btn:focus-visible { color: var(--accent); border-color: var(--accent); outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; }
+.check input { margin-top: 5px; accent-color: var(--accent); }
+/* 영수증 모양 결과 */
+.receipt { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 20px 18px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.9rem; display: flex; flex-direction: column; gap: 6px; }
+.receipt .r-title { text-align: center; font-weight: 600; letter-spacing: 0.08em; font-size: 0.85rem; color: var(--muted); }
+.receipt .r-line { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-line span:first-child { font-family: var(--font-body); }
+.receipt .r-line span:last-child { text-align: right; white-space: nowrap; }
+.receipt hr { border: 0; border-top: 1px dashed var(--line); margin: 6px 0; width: 100%; }
+.receipt .r-sub { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; font-size: 0.8rem; color: var(--muted); }
+.receipt .r-sub div { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-sub span:first-child { font-family: var(--font-body); }
+.receipt .r-total { display: flex; justify-content: space-between; font-weight: 600; font-size: 1.15rem; gap: 12px; }
+.receipt .r-total span:first-child { font-family: var(--font-body); }
+.receipt .r-note { font-family: var(--font-body); font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+.status { font-family: var(--font-body); font-size: 0.85rem; padding: 6px 10px; border-radius: 6px; line-height: 1.5; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+strong { font-weight: 700; }
+.explain strong, .faq strong { color: var(--fg); }
+mark { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 0 4px; border-radius: 4px; }
+.key { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.key p { font-weight: 500; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 8px; background: var(--accent); color: var(--bg); font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 1px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { opacity: 0.9; outline: 2px solid var(--accent); outline-offset: 2px; }
+.explain { display: flex; flex-direction: column; gap: 12px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { font-weight: 600; font-family: var(--font-mono); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; border-left: 4px solid var(--accent); }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; }
+th { font-weight: 500; color: var(--muted); }
+td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+details summary { cursor: pointer; font-weight: 500; }
+details p { margin-top: 8px; color: var(--muted); }
+.faq { display: flex; flex-direction: column; gap: 8px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+<style id="design-b">
+/* 디자인 시안 덮어쓰기: 원본 style 뒤에 이 블록 하나만 추가하면 적용됩니다 */
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; overflow-x: clip; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.3; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+header { display: flex; flex-direction: column; gap: 14px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; overflow-x: auto; scrollbar-width: none; }
+nav.toc::-webkit-scrollbar { display: none; }
+nav.toc a { white-space: nowrap; text-decoration: none; }
+section.calc { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 76px; }
+.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.calc-grid > * { min-width: 0; }
+@media (max-width: 680px) { .calc-grid { grid-template-columns: 1fr; } }
+.card { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field .hint { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.field input[type="number"], .field input[type="date"], .field select { width: 100%; font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; min-height: 46px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row2 > * { min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: inherit; cursor: pointer; min-height: 34px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 0.92rem; line-height: 1.6; cursor: pointer; }
+.check input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--accent); }
+.receipt { display: flex; flex-direction: column; gap: 6px; font-variant-numeric: tabular-nums; min-width: 0; }
+.receipt .r-line, .receipt .r-total { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 12px; }
+.receipt .r-line span:last-child, .receipt .r-total span:last-child { margin-left: auto; text-align: right; white-space: nowrap; }
+.receipt .r-line span:first-child, .receipt .r-total span:first-child, .receipt .r-title, .receipt .r-note, .status { font-family: var(--font-body); }
+.receipt hr { border: 0; margin: 6px 0; width: 100%; }
+.status { font-size: 0.85rem; padding: 7px 11px; line-height: 1.5; }
+strong { font-weight: 700; }
+.key { display: flex; flex-direction: column; gap: 6px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; font-weight: 700; font-size: 0.95rem; min-height: 44px; }
+.explain { display: flex; flex-direction: column; gap: 14px; max-width: 68ch; }
+.explain ul, .explain ol { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 4px; }
+.formula { overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+details summary { cursor: pointer; }
+details p { margin-top: 8px; }
+.faq { display: flex; flex-direction: column; }
+.notice { display: flex; flex-direction: column; gap: 8px; }
+.notice ul { margin: 0; padding-left: 1.2em; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+/* 시안 B · 생기: 파랑 띠 머리글, 노란 가격표 버튼, 진짜 영수증처럼 톱니 모양 결과. 둥글고 밝은 매장 느낌 */
+:root {
+  --bg: #eef4fd; --surface: #ffffff; --paper: #fffef9; --fg: #10213f; --muted: #52607e; --line: #d3dff0;
+  --accent: #1560f0; --accent-soft: #e0ebff; --on-accent: #ffffff;
+  --hero-a: #1560f0; --hero-b: #08a6bd; --on-hero: #ffffff; --on-hero-muted: #dbe8ff;
+  --pop: #ffd43b; --on-pop: #3a2c00; --mark: #ffe580; --key-bg: #fff8d8;
+  --ink: #0f1d36; --on-ink: #d8ff5c; --shadow: 0 1px 2px #10213f12, 0 10px 28px -14px #1560f055; --receipt-shadow: #10213f26;
+  --ok: #08815a; --ok-soft: #dcf4e9; --warn: #bd520a; --warn-soft: #ffecdc;
+  --font-display: "Jua", "Noto Sans KR", system-ui, sans-serif;
+  --font-body: "Noto Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+  --font-mono: "IBM Plex Mono", "Noto Sans KR", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0a1222; --surface: #121c31; --paper: #17233b; --fg: #e8efff; --muted: #9eaecd; --line: #243353;
+  --accent: #6c9fff; --accent-soft: #172a4f; --on-accent: #0a1222;
+  --hero-a: #1446b8; --hero-b: #08788a; --on-hero: #ffffff; --on-hero-muted: #c9d9f7;
+  --pop: #ffd43b; --on-pop: #2b2000; --mark: #5c4c0c; --key-bg: #262410;
+  --ink: #060c18; --on-ink: #d8ff5c; --shadow: 0 0 0 1px #243353; --receipt-shadow: #00000066;
+  --ok: #4fd69c; --ok-soft: #12342a; --warn: #ffad66; --warn-soft: #3b2614; color-scheme: dark; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { padding-block: 0 80px; gap: 44px; }
+header {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-block: calc(env(safe-area-inset-top, 0px) + 44px) 52px;
+  color: var(--on-hero);
+  border-image: linear-gradient(120deg, var(--hero-a) 30%, var(--hero-b)) fill 0 / 0 / 0 100vmax;
+}
+h1 { font-size: clamp(2.1rem, 8vw, 3.2rem); font-weight: 400; line-height: 1.15; color: var(--on-hero); }
+.lead { color: var(--on-hero-muted); font-size: 1.02rem; max-width: 54ch; }
+.badge { background: var(--pop); color: var(--on-pop); font-weight: 700; font-size: 0.82rem; padding: 4px 12px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+nav.toc { background: var(--bg); gap: 8px; padding-block: 10px; margin-top: -30px; }
+nav.toc a { background: var(--surface); color: var(--fg); padding: 8px 16px; border-radius: 999px; font-weight: 700; font-size: 0.92rem; box-shadow: var(--shadow); }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--accent); color: var(--on-accent); outline: none; }
+h2 { font-size: clamp(1.55rem, 5.5vw, 2rem); font-weight: 400; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 10px; height: 1.1em; border-radius: 4px; background: var(--pop); flex: none; }
+h3 { font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; }
+.card { background: var(--surface); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
+.field label { font-weight: 700; font-size: 0.92rem; }
+.field input[type="number"], .field input[type="date"] { font-family: var(--font-mono); font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field select { font-weight: 600; padding: 10px 14px; border: 2px solid transparent; border-radius: 14px; background: var(--bg); color: var(--fg); }
+.field input:focus-visible, .field select:focus-visible { outline: none; border-color: var(--accent); background: var(--surface); }
+.chip { font-size: 0.82rem; font-weight: 700; padding: 4px 12px 4px 20px; border: 0; border-radius: 6px 10px 10px 6px; background: var(--pop) radial-gradient(circle at 9px 50%, var(--surface) 3px, transparent 3.5px) no-repeat; color: var(--on-pop); }
+.chip:hover, .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.receipt { background: var(--paper); border-radius: 6px 6px 0 0; padding: 22px 20px 24px; margin-bottom: 10px; position: relative; font-family: var(--font-mono); font-size: 0.9rem; filter: drop-shadow(0 8px 14px var(--receipt-shadow)); }
+.receipt::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: conic-gradient(from -45deg at 50% 100%, var(--paper) 90deg, transparent 0) 0 0 / 20px 10px repeat-x; }
+.receipt .r-title { text-align: center; font-weight: 700; letter-spacing: 0.14em; font-size: 0.82rem; color: var(--muted); padding-bottom: 10px; margin-bottom: 4px; border-bottom: 2px dashed var(--line); }
+.receipt hr { border-top: 2px dashed var(--line); }
+.receipt .r-total { align-items: baseline; font-weight: 700; }
+.receipt .r-total span:last-child { font-size: 1.5rem; color: var(--accent); }
+.receipt .r-note { font-size: 0.78rem; color: var(--muted); line-height: 1.55; }
+.status { border-radius: 10px; font-weight: 500; }
+.status.ok { background: var(--ok-soft); color: var(--ok); }
+.status.no { background: var(--warn-soft); color: var(--warn); }
+mark { background: linear-gradient(transparent 50%, var(--mark) 50%); color: inherit; font-weight: 700; padding: 0 2px; }
+.key { background: var(--key-bg); border: 2px dashed var(--pop); border-radius: 16px; padding: 16px 18px; }
+.key p { font-weight: 700; }
+.key ol, .key ul { margin: 0; padding-left: 1.3em; }
+.formula { background: var(--ink); color: var(--on-ink); font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; padding: 14px 18px; border-radius: 14px; }
+.table-wrap { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); }
+table { font-size: 0.92rem; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 14px; }
+tr:last-child td { border-bottom: 0; }
+th { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+td.num { font-family: var(--font-mono); }
+.faq { gap: 10px; }
+details { background: var(--surface); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); }
+details[open] { outline: 2px solid var(--accent); outline-offset: -2px; }
+details summary { font-weight: 700; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+details p { color: var(--muted); }
+.btn-link { padding: 10px 20px; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+.btn-link.ghost { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+.btn-link:hover, .btn-link:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.notice { font-size: 0.85rem; color: var(--muted); border-top: 2px dashed var(--line); padding-top: 24px; }
+nav.toc { border-bottom: 0; }
+.card, .receipt, .formula, details { border: 0; }
+.tool-btn { border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 5px 12px; min-height: 32px; }
+.tool-btn:hover, .tool-btn:focus-visible { background: var(--accent); color: var(--on-accent); }
+.site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
+.chip:hover, .chip:focus-visible { color: var(--on-pop); }
+</style>
+<style>
+.site-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+.site-links a { color: var(--muted); }
+.site-links a:hover, .site-links a:focus-visible { color: var(--accent); }
+</style>
+<link rel="canonical" href="https://lungdary.github.io/geunmupyo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="알바 근무표 만들기 - 무료 인쇄, 주휴수당 자동 계산">
+<meta property="og:description" content="요일과 시간만 고르면 알바 근무표가 만들어집니다. 주휴수당 대상, 휴게시간, 예상 월 인건비까지 바로 확인하고 A4로 인쇄하세요.">
+<meta property="og:url" content="https://lungdary.github.io/geunmupyo.html">
+<style>
+/* 글: 어르신도 읽기 쉽게 글자를 키우고 줄 간격을 넓힘 */
+.article { display: flex; flex-direction: column; gap: 48px; font-size: 1.125rem; line-height: 1.85; }
+.article .explain { max-width: 64ch; }
+.article table { font-size: 1rem; }
+.article details { font-size: 1.05rem; }
+.article details p { color: var(--fg); }
+header h1, .lead, .article, .gm { word-break: keep-all; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .article th, .article td { padding: 10px 8px; } }
+/* 근무표 입력 */
+.gm { font-size: 1.125rem; }
+.gm .card { gap: 20px; }
+.gm label, .gm .lab { font-weight: 700; font-size: 1.05rem; }
+.gm .hint { font-size: 1rem; color: var(--muted); line-height: 1.65; }
+.gm input[type="text"], .gm input[type="number"], .gm select {
+  width: 100%; min-width: 0; min-height: 52px; font: inherit; font-size: 1.125rem; font-weight: 600; padding: 8px 14px;
+  border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--fg);
+}
+.gm input:focus-visible, .gm select:focus-visible { outline: none; border-color: var(--accent); }
+.gm .field { gap: 6px; }
+.gm .check { font-size: 1.05rem; font-weight: 500; padding: 6px 0; }
+.gm .check input { width: 24px; height: 24px; margin-top: 2px; }
+.gm .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.gm .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.gm .day { min-height: 52px; min-width: 0; padding: 0; font: inherit; font-weight: 700; border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--fg); cursor: pointer; }
+.gm .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.gm .day[aria-pressed="true"]::before { content: "✓"; display: block; font-size: 0.8rem; line-height: 1; }
+.gm button:focus-visible { outline: 3px solid var(--pop); outline-offset: 2px; }
+.gm .big { min-height: 52px; padding: 10px 22px; font: inherit; font-weight: 700; border: 2px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--on-accent); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.gm .big.ghost { background: var(--surface); color: var(--accent); }
+.gm .big.danger { background: var(--surface); color: var(--warn); border-color: var(--warn); }
+.gm .chip { font-size: 1rem; min-height: 44px; }
+.gm .who-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.gm .who-head .big { min-height: 48px; padding: 6px 16px; font-size: 1rem; }
+.gm .perday { display: flex; flex-direction: column; gap: 14px; }
+.gm .perday fieldset { border: 2px solid var(--line); border-radius: 14px; padding: 8px 14px 14px; margin: 0; min-width: 0; }
+.gm .perday legend { font-weight: 700; padding: 0 6px; }
+.gm .status { font-size: 1.05rem; padding: 10px 14px; line-height: 1.6; }
+.gm .status .big { margin-top: 8px; min-height: 48px; font-size: 1rem; }
+.gm .staff-list, .gm .result-list { display: flex; flex-direction: column; gap: 20px; }
+.gm .receipt { font-size: 1.05rem; }
+.gm .receipt .r-title, .gm .receipt .r-note { font-size: 1rem; }
+.gm .receipt .r-title { letter-spacing: 0.04em; color: var(--fg); }
+@media (max-width: 560px) { .gm .row3 { grid-template-columns: 1fr 1fr; } .gm .row3 > :last-child { grid-column: 1 / -1; } .gm .card { padding: 18px 14px; } .gm .days { gap: 4px; } .gm .btn-row .big { width: 100%; } }
+/* 맨 아래 안내와 메뉴도 크게 */
+.notice, .site-links { font-size: 1rem; }
+.badge { font-size: 0.95rem; }
+.gm .status.plain { background: var(--bg); color: var(--fg); }
+/* 근무표(화면 미리보기 겸 인쇄물): 종이라서 늘 흰 바탕 */
+.sheet-scroll { overflow-x: auto; border-radius: 12px; box-shadow: var(--shadow); }
+.sheet { background: #fff; color: #111; padding: 20px; min-width: 720px; font-family: "Noto Sans KR", sans-serif; }
+.sheet .s-title { font-size: 1.5rem; font-weight: 700; text-align: center; line-height: 1.3; }
+.sheet .s-from { text-align: center; font-size: 1rem; min-height: 1.4em; }
+.sheet table { font-size: 0.95rem; margin-top: 10px; table-layout: fixed; width: 100%; }
+.sheet th, .sheet td { border: 1px solid #555; padding: 8px 2px; text-align: center; vertical-align: middle; color: #111; background: #fff; line-height: 1.4; }
+.sheet tr:last-child td { border-bottom: 1px solid #555; }
+.sheet thead th { background: #e9eef7; font-weight: 700; }
+.sheet .s-name { font-weight: 700; overflow-wrap: anywhere; }
+.sheet td span { display: block; white-space: nowrap; }
+.sheet .s-rest { font-size: 0.85em; color: #333; }
+.sheet .s-off { color: #767676; }
+.sheet .s-memo { margin-top: 12px; font-size: 1.05rem; font-weight: 500; overflow-wrap: anywhere; }
+.sheet .s-next { margin-top: 8px; font-size: 0.95rem; }
+.swipe { display: none; }
+@media (max-width: 760px) { .swipe { display: block; } }
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+  body::before { display: none; }
+  body > *:not(.wrap), .wrap > *:not(#sheet-sec), #sheet-sec > *:not(.sheet-scroll) { display: none !important; }
+  .wrap { display: block; max-width: none; padding: 0; margin: 0; }
+  .sheet-scroll { overflow: visible; box-shadow: none; border-radius: 0; }
+  .sheet { min-width: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sheet .s-title { font-size: 24pt; }
+  .sheet .s-from { font-size: 13pt; }
+  .sheet table { font-size: 13pt; margin-top: 4mm; }
+  .sheet th, .sheet td { padding: 2.6mm 0.5mm; }
+  .sheet.few table { font-size: 16pt; }
+  .sheet.few th, .sheet.few td { padding: 4mm 0.5mm; }
+  .sheet.many .s-title { font-size: 19pt; }
+  .sheet.many table { font-size: 11pt; margin-top: 2mm; }
+  .sheet.many th, .sheet.many td { padding: 0.9mm 0.3mm; line-height: 1.25; }
+  .sheet tr { break-inside: avoid; }
+  .sheet .s-next { font-size: 11pt; margin-top: 2mm; }
+  .sheet .s-memo { font-size: 14pt; margin-top: 3mm; }
+  .sheet.many .s-memo { font-size: 12pt; margin-top: 1.5mm; }
+  .sheet.max .s-title { font-size: 16pt; }
+  .sheet.max .s-from { font-size: 11pt; }
+  .sheet.max table { font-size: 10pt; margin-top: 1mm; }
+  .sheet.max th, .sheet.max td { padding: 0.5mm 0.3mm; line-height: 1.2; }
+  .sheet.max .s-next { font-size: 9pt; margin-top: 1mm; }
+}
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "근무표를 만들려면 가입해야 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "아니요. 가입과 설치 없이 무료로 만들고 인쇄할 수 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "주말 이틀만 일해도 주휴수당이 있나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "일하는 날의 수가 아니라 시간으로 봅니다. 이틀이라도 휴게시간을 빼고 1주 15시간 이상이고, 그 주에 정한 날을 모두 나왔다면 대상입니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "자정을 넘기는 야간 근무도 넣을 수 있나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "네. 시작을 오후 10시, 끝을 오전 8시로 고르면 다음 날 아침까지로 계산합니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "요일마다 근무시간이 다르면 어떻게 하나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "직원 칸에서 \"요일마다 시간이 달라요\"를 누르면 요일별로 시간을 따로 고를 수 있습니다. 하루에 두 번 나눠 일하는 근무는 아직 넣을 수 없습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "휴대폰으로도 인쇄할 수 있나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "휴대폰과 연결된 프린터가 있으면 인쇄할 수 있습니다. 프린터가 없으면 인쇄 화면에서 PDF로 저장한 뒤 컴퓨터로 옮겨 인쇄하세요. 휴대폰에 따라 메뉴 이름이 다를 수 있습니다."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "직원 이름이 인터넷에 올라가나요?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "아니요. 이름과 시간은 지금 쓰는 기기의 브라우저에만 저장되고 운영자에게 보내지 않습니다. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 \"전체 지우기\"를 눌러 주세요."
+   }
+  }
+ ]
+}
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8819614530219249" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="badge-row"><span class="badge">무료</span><span class="badge">가입 없음</span><span class="badge">A4 인쇄</span></div>
+  <h1>알바 근무표 만들기</h1>
+  <p class="lead">이름과 요일, 시간만 고르면 매장에 붙일 근무표가 만들어집니다. 주휴수당 대상인지, 휴게시간이 모자라지 않은지, 한 달 인건비가 얼마인지도 함께 알려 드려요.</p>
+</header>
+
+<nav class="toc" aria-label="근무표 바로가기">
+  <a href="#staff">근무 넣기</a>
+  <a href="#result">계산 결과</a>
+  <a href="#sheet-sec">근무표 인쇄</a>
+  <a href="#guide">알아 둘 점</a>
+  <a href="#faq">자주 묻는 질문</a>
+</nav>
+
+<noscript><p class="status no">근무표를 만들려면 브라우저에서 자바스크립트를 켜야 합니다.</p></noscript>
+
+<section class="calc gm" id="staff">
+  <h2>1. 근무 넣기</h2>
+  <p class="hint">처음에는 예시가 들어 있어요. 고쳐 쓰거나 <strong>전체 지우기</strong>를 누르고 새로 시작하세요. 매주 똑같이 반복되는 근무를 넣어 주세요.</p>
+  <div class="card">
+    <div class="field">
+      <label for="g-wage">기본 시급 (원)</label>
+      <input type="number" id="g-wage" min="0" step="10" inputmode="numeric">
+      <div class="chips"><button type="button" class="chip" data-wage="10700">2027년 최저 10,700</button><button type="button" class="chip" data-wage="10320">2026년 최저 10,320</button></div>
+    </div>
+    <label class="check"><input type="checkbox" id="g-five"> <span>직원이 늘 5명 이상인 매장이에요 (야간 50% 더하기)</span></label>
+    <label class="check"><input type="checkbox" id="g-24"> <span>24시간 매장이에요 (아무도 없는 시간 찾기)</span></label>
+  </div>
+  <div class="staff-list" id="staff-list"></div>
+  <div class="btn-row">
+    <button type="button" class="big" id="g-add">+ 직원 추가</button>
+    <button type="button" class="big danger" id="g-clear">전체 지우기</button>
+  </div>
+  <p class="hint" id="g-msg" role="status"></p>
+</section>
+
+<section class="calc gm" id="result">
+  <h2>2. 계산 결과</h2>
+  <div class="receipt" id="total"></div>
+  <div id="gaps"></div>
+  <div class="result-list" id="result-list"></div>
+</section>
+
+<section class="calc gm" id="sheet-sec">
+  <h2>3. 근무표 인쇄</h2>
+  <p class="hint">매장에 붙이는 종이라서 <strong>시급과 인건비는 나오지 않아요.</strong></p>
+  <div class="card">
+    <div class="field"><label for="g-title">근무표 제목</label><input type="text" id="g-title" maxlength="30"></div>
+    <div class="field"><label for="g-from">적용 날짜 (선택)</label><input type="text" id="g-from" maxlength="30" placeholder="예: 1월 5일부터"></div>
+    <div class="field"><label for="g-memo">아래에 넣을 한 줄 (선택)</label><input type="text" id="g-memo" maxlength="60" placeholder="예: 못 나오는 날은 미리 연락해 주세요"></div>
+    <div class="btn-row"><button type="button" class="big" id="g-print">근무표 인쇄하기</button></div>
+  </div>
+  <p class="hint swipe">아래 근무표를 옆으로 밀면 나머지 요일이 보여요.</p>
+  <div class="sheet-scroll" tabindex="0" role="region" aria-label="근무표 미리보기"><div class="sheet" id="sheet"></div></div>
+</section>
+
+<article class="article">
+
+<section class="calc" id="guide">
+  <h2>근무표 짤 때 알아 둘 점</h2>
+  <div class="explain">
+    <h3>주 15시간과 주휴수당</h3>
+    <p>일하기로 정한 시간이 <strong>휴게시간을 빼고 1주 15시간 이상</strong>이고, 그 주에 정한 날을 모두 나오면 주휴수당을 줘야 합니다. 딱 15시간도 대상입니다. 주마다 시간이 다르면 4주를 평균해서 봅니다.</p>
+    <p>금액표와 결근한 주 계산은 <a href="juhyu.html">주휴수당 조건과 계산법</a>에 정리했습니다.</p>
+    <h3>근무시간별 휴게시간</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>휴게를 뺀 하루 근무시간</th><th>줘야 하는 휴게시간</th></tr></thead>
+      <tbody>
+        <tr><td>4시간 이상 8시간 미만</td><td>30분 이상</td></tr>
+        <tr><td>8시간 이상</td><td>1시간 이상</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li>휴게시간은 <strong>근무 중간에</strong> 줘야 하고, 직원이 자유롭게 쓸 수 있어야 합니다.</li>
+      <li>혼자 근무하며 손님을 기다리는 시간은 쉬는 시간이 아니라 <strong>일한 시간으로 볼 수 있습니다.</strong> 실제로 쉬게 해 주는 시간만 휴게시간에 넣으세요.</li>
+      <li>딱 4시간 일하는 날은 2026년 12월 10일부터 <strong>직원이 분명하게 요청하면</strong> 휴게 없이 일할 수 있습니다. 사장님이 일방적으로 뺄 수는 없습니다.</li>
+    </ul>
+    <h3>월 인건비 계산법</h3>
+    <div class="formula" style="white-space: normal">(1주 근무시간 + 주휴시간) × 시급 × 약 4.345주</div>
+    <ul>
+      <li>주휴시간은 (1주 근무시간 ÷ 40) × 8시간이고, 가장 많아도 8시간입니다.</li>
+      <li>약 4.345주는 1년 365일을 7일과 12개월로 나눈 값입니다. 실제 월급은 그달 날짜 수에 따라 조금 다릅니다.</li>
+      <li>직원이 늘 5명 이상인 매장은 밤 10시부터 오전 6시까지 일한 시간에 시급의 50%를 더합니다. 하루 8시간이나 주 40시간을 넘긴 연장수당은 아직 계산하지 않습니다.</li>
+      <li>4대보험, 퇴직금, 소득세는 들어 있지 않습니다.</li>
+    </ul>
+    <h3>4대보험 확인</h3>
+    <p>한 달 60시간 이상 일하면 국민연금과 건강보험 가입 대상인지 확인해야 합니다. 고용보험은 2027년 1월 1일부터 근무시간이 아니라 <strong>월 보수(월급 금액) 80만원 이상</strong>인지로 가입 대상을 정합니다. 월급이 80만원보다 적더라도 같은 매장에서 <strong>3개월 이상 계속</strong> 일하면 고용보험 가입 대상입니다. 자세한 내용은 <a href="boheom.html">4대보험·두루누리 알아보기</a>에 있습니다.</p>
+    <h3>대타를 쓴 주</h3>
+    <p>이 근무표는 <strong>매주 반복되는 근무</strong>를 기준으로 계산합니다. 대타나 추가 근무로 15시간을 넘긴 주에 주휴수당이 생기는지는 상담 기관과 노무사의 답이 서로 다릅니다. 고용노동부 상담센터(국번 없이 1350)에 확인하세요.</p>
+  </div>
+</section>
+
+<section class="calc" id="faq">
+  <h2>자주 묻는 질문</h2>
+  <div class="faq">
+    <details><summary>근무표를 만들려면 가입해야 하나요?</summary><p>아니요. 가입과 설치 없이 무료로 만들고 인쇄할 수 있습니다.</p></details>
+    <details><summary>주말 이틀만 일해도 주휴수당이 있나요?</summary><p>일하는 날의 수가 아니라 시간으로 봅니다. 이틀이라도 휴게시간을 빼고 1주 15시간 이상이고, 그 주에 정한 날을 모두 나왔다면 대상입니다.</p></details>
+    <details><summary>자정을 넘기는 야간 근무도 넣을 수 있나요?</summary><p>네. 시작을 오후 10시, 끝을 오전 8시로 고르면 다음 날 아침까지로 계산합니다.</p></details>
+    <details><summary>요일마다 근무시간이 다르면 어떻게 하나요?</summary><p>직원 칸에서 "요일마다 시간이 달라요"를 누르면 요일별로 시간을 따로 고를 수 있습니다. 하루에 두 번 나눠 일하는 근무는 아직 넣을 수 없습니다.</p></details>
+    <details><summary>휴대폰으로도 인쇄할 수 있나요?</summary><p>휴대폰과 연결된 프린터가 있으면 인쇄할 수 있습니다. 프린터가 없으면 인쇄 화면에서 PDF로 저장한 뒤 컴퓨터로 옮겨 인쇄하세요. 휴대폰에 따라 메뉴 이름이 다를 수 있습니다.</p></details>
+    <details><summary>직원 이름이 인터넷에 올라가나요?</summary><p>아니요. 이름과 시간은 지금 쓰는 기기의 브라우저에만 저장되고 운영자에게 보내지 않습니다. 여럿이 쓰는 컴퓨터라면 다 쓴 뒤 "전체 지우기"를 눌러 주세요.</p></details>
+  </div>
+</section>
+
+<section class="calc" id="go">
+  <h2>함께 보면 좋은 페이지</h2>
+  <div class="btn-row">
+    <a class="btn-link" href="./#monthly">월 인건비 계산기</a>
+    <a class="btn-link ghost" href="juhyu.html">주휴수당 알아보기</a>
+    <a class="btn-link ghost" href="boheom.html">4대보험·두루누리 알아보기</a>
+    <a class="btn-link ghost" href="pop.html">행사 POP 만들기</a>
+  </div>
+</section>
+
+</article>
+
+<footer class="notice">
+  <p><strong>참고한 자료</strong></p>
+  <ul>
+    <li><a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/promotion/1307833_1118.html" target="_blank" rel="noopener">복지로(고용노동부 제공), 단시간 근로자도 주휴수당을 받을 수 있나요? (2025.2.11)</a></li>
+    <li><a href="https://korea.legal/wiki/%ea%b7%bc%eb%a1%9c%ea%b8%b0%ec%a4%80%eb%b2%95-%ec%a0%9c18%ec%a1%b0/" target="_blank" rel="noopener">근로기준법 제18조 제3항(주 15시간 미만 적용 제외) 조문</a></li>
+    <li><a href="https://www.watax.kr/vat/convenience-store-retail-tax-guide" target="_blank" rel="noopener">세무법인청년들, 편의점 사장님 세무 가이드 (야간수당·4대보험 가입 기준)</a></li>
+    <li><a href="https://www.bokjiro.go.kr/ssis-tbu/cms/pc/news/news/1308402_1114.html" target="_blank" rel="noopener">복지로, 2026년 최저임금 시간급 10,320원·월 2,156,880원 (2025.8.5 고시)</a></li>
+    <li><a href="https://www.moel.go.kr/faq/faqView.do?seqRepeat=63" target="_blank" rel="noopener">고용노동부 자주 하는 질문, 법정 근로시간 (주 52시간·휴게시간)</a></li>
+    <li><a href="https://www.korea.kr/multi/visualNewsView.do?newsId=148886675" target="_blank" rel="noopener">정책브리핑(고용노동부), 사장님이 알아야 할 7가지 노동법 ② 근로시간편 (2021.4.26)</a></li>
+    <li><a href="https://eiec.kdi.re.kr/policy/materialView.do?num=291054" target="_blank" rel="noopener">고용노동부 보도자료(KDI 게재), 4시간 근무 휴게시간 선택 (2026.12.9)</a></li>
+    <li><a href="https://moel.go.kr/news/enews/report/enewsView.do?news_seq=19744" target="_blank" rel="noopener">고용노동부 보도자료, 2027년 최저임금 시간급 10,700원·월 2,236,300원 (2026.8.5 고시)</a></li>
+    <li><a href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20490" target="_blank" rel="noopener">고용노동부 보도자료, 고용보험 월 보수 80만원 기준·실업급여 보험료율 2.0% 국무회의 의결 (2026.12.29)</a></li>
+    <li><a href="https://www.taxnet.co.kr/contents/taxnetpost/post-detail?id=5056" target="_blank" rel="noopener">택스넷, 일용직·초단시간 근로자 4대보험 가입 판정 기준 (2026.9.14)</a></li>
+    <li><a href="https://www.findsemusa.com/labor/consult/consultView.do?qidx=12820" target="_blank" rel="noopener">노무사 상담 답변, 추가 근무와 주휴수당 (2025.12)</a></li>
+    <li><a href="https://www.albamon.com/alba-talk/labor-consultation/46263" target="_blank" rel="noopener">청소년청년근로권익센터 답변, 대타와 주휴수당 (2024.1.15)</a></li>
+  </ul>
+  <p>이 근무표의 계산은 참고용이며 법률 자문이 아닙니다. 실제 사례는 고용노동부 상담센터(국번 없이 1350)나 노무사에게 확인하세요. 마지막 확인일: 2026년 12월 30일.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var WEEKS = 365 / 7 / 12; // 한 달 평균 약 4.345주 (인건비 계산기와 같음)
+  var DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+  var KEY = 'storecal-geunmupyo-v1', MAX = 10;
+  var MIN26 = 10320, MIN27 = 10700;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 표시 ---------- */
+  function won(n) { return Math.round(n).toLocaleString('ko-KR') + '원'; }
+  function dur(min) { var h = Math.floor(min / 60), m = Math.round(min % 60); return (h ? h + '시간' : '') + (m ? (h ? ' ' : '') + m + '분' : '') || '0분'; }
+  function clock(min) { // 0~1440분. 0은 그날이 시작되는 새벽 0시, 1440은 그날이 끝나는 밤 12시
+    if (min === 1440) return '밤 12시';
+    var m = ((min % 1440) + 1440) % 1440, h = Math.floor(m / 60), mm = m % 60, t;
+    if (h === 0) t = '새벽 0시'; else if (h < 12) t = '오전 ' + h + '시'; else if (h === 12) t = '낮 12시'; else t = '오후 ' + (h - 12) + '시';
+    return t + (mm ? ' ' + mm + '분' : '');
+  }
+  function endClock(x) { return clock(x.e === 0 ? 1440 : x.e); }
+  function overnight(x) { return x.e !== 0 && x.e < x.s; }
+  function dayList(arr) { // [0,1,2,3,4] → 월~금
+    var out = [], i = 0;
+    while (i < arr.length) { var j = i; while (j + 1 < arr.length && arr[j + 1] === arr[j] + 1) j++; out.push(j - i >= 2 ? DAYS[arr[i]] + '~' + DAYS[arr[j]] : arr.slice(i, j + 1).map(function (d) { return DAYS[d]; }).join('·')); i = j + 1; }
+    return out.join('·');
+  }
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') e.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] !== null && attrs[k] !== undefined && attrs[k] !== false) e.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+
+  /* ---------- 자료 ---------- */
+  var seq = 0;
+  function shift(s, e, r) { return { s: s, e: e, r: r }; }
+  function person(name, days, sh) {
+    return { id: ++seq, name: name, wage: '', owner: false, own: false, days: DAYS.map(function (_, i) { return days.indexOf(i) >= 0; }), one: sh, diff: false, per: DAYS.map(function () { return shift(sh.s, sh.e, sh.r); }) };
+  }
+  function base() { return { wage: String(MIN27), five: false, all24: false, title: '우리 매장 근무표', from: '', memo: '', staff: [] }; }
+  function sample() {
+    var s = base();
+    s.staff = [person('직원 가', [0, 1, 2, 3, 4], shift(540, 900, 30)), person('직원 나', [5, 6], shift(540, 1020, 60)), person('직원 다', [5, 6], shift(1320, 480, 60))];
+    return s;
+  }
+  function int(v, lo, hi, d) { v = Number(v); return isFinite(v) && v >= lo && v <= hi && v % 30 === 0 ? v : d; }
+  function cleanShift(x) { x = x || {}; return shift(int(x.s, 0, 1410, 540), int(x.e, 0, 1410, 900), int(x.r, 0, 180, 0)); }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!d || !Array.isArray(d.staff)) return sample();
+      var s = base();
+      s.wage = String(d.wage == null ? s.wage : d.wage); s.five = !!d.five; s.all24 = !!d.all24;
+      ['title', 'from', 'memo'].forEach(function (k) { if (typeof d[k] === 'string') s[k] = d[k]; });
+      s.staff = d.staff.filter(function (p) { return p && typeof p === 'object'; }).slice(0, MAX).map(function (p) {
+        var q = person(typeof p.name === 'string' ? p.name : '', [], cleanShift(p.one));
+        q.wage = String(p.wage || ''); q.owner = !!p.owner; q.diff = !!p.diff; q.own = !!p.own;
+        q.days = DAYS.map(function (_, i) { return !!(p.days && p.days[i]); });
+        q.per = DAYS.map(function (_, i) { return cleanShift(p.per && p.per[i]); });
+        return q;
+      });
+      return s;
+    } catch (e) { return sample(); }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ---------- 계산 ---------- */
+  function shiftOf(p, d) { return p.diff ? p.per[d] : p.one; }
+  function span(x) { return x.e === x.s ? 0 : (x.e - x.s + 1440) % 1440; }
+  function work(x) { return Math.max(0, span(x) - x.r); }
+  function needRest(w) { return w >= 480 ? 60 : w >= 240 ? 30 : 0; }
+  // 지금 휴게가 모자라면 채워야 할 휴게시간(분), 충분하면 0
+  function restFix(x) {
+    if (x.r >= needRest(work(x))) return 0;
+    for (var r = x.r; r <= 60; r += 30) if (r >= needRest(Math.max(0, span(x) - r))) return r;
+    return 60;
+  }
+  function nightMin(x) { // 밤 10시~오전 6시와 겹치는 시간
+    var a = x.s, b = x.s + span(x), t = 0;
+    [[0, 360], [1320, 1800], [2760, 3240]].forEach(function (w) { t += Math.max(0, Math.min(b, w[1]) - Math.max(a, w[0])); });
+    return Math.min(t, work(x));
+  }
+  function wageOf(p) { var v = parseFloat(p.wage); if (!(v > 0)) v = parseFloat(state.wage); return v > 0 ? v : 0; }
+  function calc(p) {
+    var r = { week: 0, night: 0, count: 0, same: [], rest: {}, four: [], long: false, clash: false, max: 0 };
+    p.days.forEach(function (on, d) {
+      if (!on) return;
+      var x = shiftOf(p, d), w = work(x);
+      r.count++;
+      if (!span(x) || !w) { r.same.push(d); return; }
+      r.week += w; r.night += nightMin(x); r.max = Math.max(r.max, w);
+      var fix = restFix(x);
+      if (fix) { if (w === 240) r.four.push(d); else (r.rest[fix] = r.rest[fix] || []).push(d); }
+      var n = (d + 1) % 7;
+      if (p.days[n] && x.s + span(x) > 1440 + shiftOf(p, n).s) r.clash = true;
+    });
+    r.wage = wageOf(p);
+    r.juhyu = r.week >= 900 ? Math.min(r.week, 2400) / 2400 * 480 : 0; // 주휴시간(분)
+    r.monthH = r.week / 60 * WEEKS;
+    r.basePay = r.week / 60 * r.wage * WEEKS;
+    r.juhyuPay = r.juhyu / 60 * r.wage * WEEKS;
+    r.nightPay = state.five ? r.night / 60 * r.wage * 0.5 * WEEKS : 0;
+    r.total = r.basePay + r.juhyuPay + r.nightPay;
+    return r;
+  }
+  function gaps() { // 아무도 없는 시간: 요일별 [시작, 끝]
+    var on = new Uint8Array(7 * 48);
+    state.staff.forEach(function (p) { p.days.forEach(function (o, d) {
+      if (!o) return; var x = shiftOf(p, d), a = d * 48 + x.s / 30, n = span(x) / 30;
+      for (var i = 0; i < n; i++) on[(a + i) % 336] = 1;
+    }); });
+    var map = {}, order = [];
+    for (var d = 0; d < 7; d++) for (var i = 0; i < 48; i++) {
+      if (on[d * 48 + i]) continue;
+      var j = i; while (j < 48 && !on[d * 48 + j]) j++;
+      var k = i + '-' + j; if (!map[k]) { map[k] = []; order.push([i, j]); } map[k].push(d); i = j;
+    }
+    order.sort(function (a, b) { return map[a[0] + '-' + a[1]][0] - map[b[0] + '-' + b[1]][0] || a[0] - b[0]; });
+    return order.map(function (o) { return { days: map[o[0] + '-' + o[1]], s: o[0] * 30, e: o[1] * 30 }; });
+  }
+
+  /* ---------- 입력 화면 ---------- */
+  var state = load();
+  function options(sel, list, val) { list.forEach(function (o) { var e = el('option', { value: o[0], text: o[1] }); if (o[0] === val) e.selected = true; sel.appendChild(e); }); return sel; }
+  var TIMES = []; for (var t = 0; t < 1440; t += 30) TIMES.push([t, clock(t)]);
+  var ENDS = TIMES.slice(1).concat([[0, '밤 12시']]);
+  var RESTS = [[0, '없음'], [30, '30분'], [60, '1시간'], [90, '1시간 30분'], [120, '2시간'], [150, '2시간 30분'], [180, '3시간']];
+  function timeRow(x, id, who, changed) {
+    var dawn = el('p', { 'class': 'hint', text: '그날 새벽에 시작하는 근무예요. 월요일 밤 12시에 출근하면 화요일을 고르세요.' });
+    dawn.hidden = x.s >= 360;
+    function f(key, label, list) {
+      var i = id + '-' + key;
+      return el('div', { 'class': 'field' }, [el('label', { 'for': i, text: label }), options(el('select', { id: i, 'aria-label': who + ' ' + label, onchange: function () { x[key] = Number(this.value); if (changed) changed(); dawn.hidden = x.s >= 360; refresh(); } }), list, x[key])]);
+    }
+    return el('div', { 'class': 'field' }, [el('div', { 'class': 'row3' }, [f('s', '시작', TIMES), f('e', '끝', ENDS), f('r', '휴게시간', RESTS)]), dawn]);
+  }
+  // 두 번 눌러야 지워지는 버튼
+  function armed(btn, text, act) {
+    var timer;
+    btn.addEventListener('click', function () {
+      if (btn.dataset.arm) { clearTimeout(timer); delete btn.dataset.arm; btn.textContent = text; act(); return; }
+      btn.dataset.arm = '1'; btn.textContent = '한 번 더 누르면 지워져요';
+      timer = setTimeout(function () { delete btn.dataset.arm; btn.textContent = text; }, 8000);
+    });
+    return btn;
+  }
+  function nameOf(p, i) { return p.name.trim() || '직원 ' + (i + 1); }
+  function staffCard(p, idx) {
+    var id = 'p' + p.id, who = nameOf(p, idx);
+    var card = el('div', { 'class': 'card', role: 'group', 'aria-label': who });
+    card.appendChild(el('div', { 'class': 'who-head' }, [
+      el('h3', { text: (idx + 1) + '번째 직원' }),
+      armed(el('button', { type: 'button', 'class': 'big danger', text: '빼기', title: (idx + 1) + '번째 직원 빼기' }), '빼기', function () { var at = state.staff.indexOf(p), n = nameOf(p, at); state.staff.splice(at, 1); renderStaff(); $('g-msg').textContent = "'" + n + "' 직원을 뺐어요."; $('g-add').focus({ preventScroll: true }); })
+    ]));
+    card.appendChild(el('div', { 'class': 'field' }, [el('label', { 'for': id + '-n', text: '이름' }), withValue(el('input', { type: 'text', id: id + '-n', maxlength: 12, autocomplete: 'off', placeholder: who, oninput: function () { p.name = this.value; refresh(); } }), p.name)]));
+    var days = el('div', { 'class': 'days', role: 'group', 'aria-label': who + ' 일하는 요일' });
+    DAYS.forEach(function (d, i) {
+      days.appendChild(el('button', { type: 'button', 'class': 'day', 'aria-pressed': String(p.days[i]), 'aria-label': d + '요일', text: d, onclick: function () {
+        p.days[i] = !p.days[i]; this.setAttribute('aria-pressed', String(p.days[i]));
+        if (p.diff) drawTimes(); refresh();
+      } }));
+    });
+    card.appendChild(el('div', { 'class': 'field' }, [el('span', { 'class': 'lab', text: '일하는 요일 (눌러서 고르기)' }), days]));
+    var times = el('div', { 'class': 'perday' });
+    function drawTimes() {
+      times.textContent = '';
+      if (!p.diff) { times.appendChild(timeRow(p.one, id, who)); return; }
+      var any = false;
+      DAYS.forEach(function (d, i) { if (p.days[i]) { any = true; times.appendChild(el('fieldset', {}, [el('legend', { text: d + '요일' }), timeRow(p.per[i], id + '-' + i, who + ' ' + d + '요일', function () { p.own = true; })])); } });
+      if (!any) times.appendChild(el('p', { 'class': 'hint', text: '일하는 요일을 먼저 골라 주세요.' }));
+    }
+    drawTimes();
+    card.appendChild(times);
+    card.appendChild(check('요일마다 시간이 달라요', p.diff, function (v) {
+      if (v && !p.own) p.per = p.per.map(function () { return shift(p.one.s, p.one.e, p.one.r); });
+      p.diff = v; drawTimes(); refresh();
+    }));
+    var wage = el('div', { 'class': 'field' }, [el('label', { 'for': id + '-w', text: '이 직원만 시급이 다르면 (선택)' }), withValue(el('input', { type: 'number', id: id + '-w', min: 0, step: 10, inputmode: 'numeric', placeholder: '비워 두면 기본 시급', oninput: function () { p.wage = this.value; refresh(); } }), p.wage)]);
+    wage.hidden = p.owner;
+    card.appendChild(wage);
+    card.appendChild(check('사장님 본인이에요 (인건비에서 빼기)', p.owner, function (v) { p.owner = v; wage.hidden = v; refresh(); }));
+    return card;
+  }
+  function withValue(input, v) { input.value = v; return input; }
+  function check(text, on, fn) { var i = el('input', { type: 'checkbox', onchange: function () { fn(this.checked); } }); i.checked = on; return el('label', { 'class': 'check' }, [i, el('span', { text: text })]); }
+  function renderStaff() {
+    var list = $('staff-list'); list.textContent = '';
+    state.staff.forEach(function (p, i) { list.appendChild(staffCard(p, i)); });
+    $('g-add').disabled = state.staff.length >= MAX;
+    refresh();
+  }
+
+  /* ---------- 결과 ---------- */
+  function line(a, b) { return el('div', { 'class': 'r-line' }, [el('span', { text: a }), el('span', { text: b })]); }
+  function note(ok, text, btn) { return el('div', { 'class': 'status ' + (ok ? 'ok' : 'no') }, [el('div', { text: text }), btn]); }
+  function groups(p) { // 같은 시간끼리 묶기
+    var m = {}, o = [];
+    p.days.forEach(function (on, d) { if (!on) return; var x = shiftOf(p, d), k = [x.s, x.e, x.r].join(); if (!m[k]) { m[k] = { x: x, days: [] }; o.push(m[k]); } m[k].days.push(d); });
+    return o;
+  }
+  function resultCard(p, i, r) {
+    var who = nameOf(p, i), box = el('div', { 'class': 'receipt' }, [el('div', { 'class': 'r-title', text: who + (p.owner ? ' (사장님)' : '') })]);
+    if (!r.count) { box.appendChild(note(false, '일하는 요일을 아직 고르지 않았어요.')); return box; }
+    groups(p).forEach(function (g) { box.appendChild(el('div', { text: dayList(g.days) + ' ' + clock(g.x.s) + '~' + (overnight(g.x) ? '다음 날 ' : '') + endClock(g.x) + (g.x.r ? ', 휴게 ' + dur(g.x.r) : ', 휴게 없음') })); });
+    if (r.same.length) box.appendChild(note(false, dayList(r.same) + '요일은 일하는 시간이 0분이에요. 시작과 끝, 휴게시간을 확인해 주세요.'));
+    if (r.clash) box.appendChild(note(false, '전날 근무가 끝나기 전에 다음 근무가 시작돼요. 시간을 확인해 주세요.'));
+    box.appendChild(el('hr'));
+    box.appendChild(line('1주 근무시간 (휴게 뺌)', dur(r.week)));
+    if (p.owner) return box;
+    if (!r.week) return box;
+    if (!r.wage) { box.appendChild(note(false, '시급을 먼저 넣어 주세요. 그러면 월급을 계산해 드려요.')); return box; }
+    box.appendChild(line('한 달 기본급', won(r.basePay)));
+    box.appendChild(line('한 달 주휴수당', won(r.juhyuPay)));
+    if (state.five) box.appendChild(line('한 달 야간 가산', won(r.nightPay)));
+    box.appendChild(el('hr'));
+    box.appendChild(el('div', { 'class': 'r-total' }, [el('span', { text: '한 달 예상 월급' }), el('span', { text: won(r.total) })]));
+    box.appendChild(r.juhyu ? note(true, '주 15시간 이상이라 주휴수당 대상이에요. 결근한 주에는 생기지 않아요.') : el('div', { 'class': 'status plain', text: '주 15시간 미만이라 주휴수당 대상이 아니에요.' }));
+    [30, 60].forEach(function (k) {
+      if (!r.rest[k]) return;
+      box.appendChild(note(false, dayList(r.rest[k]) + '요일은 휴게시간을 ' + dur(k) + ' 이상 줘야 해요. 실제로 쉬게 해 줄 때만 넣으세요. 넣으면 근무시간과 월급이 줄고, 1주 15시간 아래가 되면 주휴수당 대상에서 빠져요.', el('button', { type: 'button', 'class': 'big ghost', text: '휴게 ' + dur(k) + ' 넣기', 'aria-label': who + ' 휴게 ' + dur(k) + ' 넣기', onclick: function () {
+        if (p.diff) r.rest[k].forEach(function (d) { p.per[d].r = k; }); else p.one.r = k;
+        renderStaff(); var c = $('result-list').children[i]; c.tabIndex = -1; c.focus({ preventScroll: true }); c.scrollIntoView({ block: 'center' });
+      } })));
+    });
+    if (r.four.length) box.appendChild(note(false, dayList(r.four) + '요일은 딱 4시간 근무예요. 휴게 30분을 주는 것이 원칙이고, 직원이 분명하게 요청하면 휴게 없이 일할 수 있어요. 요청은 문자나 글로 남겨 두세요.'));
+    var y27 = new Date().getFullYear() >= 2027;
+    if (r.wage < (y27 ? MIN27 : MIN26)) box.appendChild(note(false, '시급이 ' + (y27 ? '2027년 최저임금 10,700원' : '2026년 최저임금 10,320원') + '보다 적어요. 시급을 확인해 주세요.'));
+    if (state.five && (r.max > 480 || r.week > 2400)) box.appendChild(note(false, '하루 8시간이나 주 40시간을 넘는 시간이 있어요. 연장수당은 이 금액에 들어 있지 않아요.'));
+    if (state.five && r.week > 3120) box.appendChild(note(false, '1주 52시간을 넘었어요. 5명 이상 매장은 1주 52시간까지만 일하게 할 수 있어요.'));
+    if (r.monthH >= 60) box.appendChild(note(false, '한 달 약 ' + (Math.round(r.monthH * 10) / 10) + '시간이라 국민연금·건강보험 가입 대상인지 확인하세요.'));
+    var avg = r.week / 60 / (r.count - r.same.length), nightAvg = r.night / 60;
+    box.appendChild(el('a', { 'class': 'big ghost', href: './#geunmupyo&w=' + r.wage + '&d=' + (+avg.toFixed(6)) + '&n=' + (r.count - r.same.length) + '&t=' + (+nightAvg.toFixed(2)) + '&f=' + (state.five ? 1 : 0) + '&v=' + (groups(p).length > 1 ? 1 : 0), text: '4대보험까지 계산하기' }));
+    return box;
+  }
+  function renderSheet() {
+    var s = $('sheet'); s.textContent = ''; var n = state.staff.length, half = false, night = false;
+    state.staff.forEach(function (p) { groups(p).forEach(function (g) { if (g.x.s % 60 || g.x.e % 60 || g.x.r % 60 && g.x.r > 60) half = true; if (overnight(g.x)) night = true; }); });
+    s.className = 'sheet' + (n > 8 ? ' many max' : n > 5 ? ' many' : n < 5 && !half ? ' few' : '');
+    s.appendChild(el('div', { 'class': 's-title', text: state.title.trim() || '근무표' }));
+    s.appendChild(el('div', { 'class': 's-from', text: state.from }));
+    var tb = el('tbody');
+    state.staff.forEach(function (p, i) {
+      tb.appendChild(el('tr', {}, [el('th', { scope: 'row', 'class': 's-name', text: nameOf(p, i) })].concat(DAYS.map(function (_, d) {
+        if (!p.days[d]) return el('td', { 'class': 's-off', text: '쉼' });
+        var x = shiftOf(p, d);
+        return el('td', {}, [el('span', { text: clock(x.s) }), el('span', { text: '~ ' + endClock(x) }), x.r ? el('span', { 'class': 's-rest', text: '휴게 ' + dur(x.r) }) : null]);
+      }))));
+    });
+    s.appendChild(el('table', {}, [el('thead', {}, [el('tr', {}, [el('th', { scope: 'col', text: '이름' })].concat(DAYS.map(function (d) { return el('th', { scope: 'col', text: d }); })))]), tb]));
+    if (night) s.appendChild(el('div', { 'class': 's-next', text: '※ 끝나는 시간이 시작보다 이르면 다음 날까지 근무예요.' }));
+    if (state.memo.trim()) s.appendChild(el('div', { 'class': 's-memo', text: state.memo }));
+  }
+  function refresh() {
+    save();
+    var sum = 0, hours = 0, paid = 0, low27 = false, list = $('result-list'), tot = $('total'); list.textContent = ''; tot.textContent = '';
+    state.staff.forEach(function (p, i) { var r = calc(p); if (!p.owner) { sum += r.total; hours += r.week; paid++; if (r.week && r.wage >= MIN26 && r.wage < MIN27) low27 = true; } list.appendChild(resultCard(p, i, r)); });
+    tot.appendChild(el('div', { 'class': 'r-title', text: '이대로 한 달 근무하면' }));
+    tot.appendChild(line('직원 수', paid + '명'));
+    tot.appendChild(line('1주 근무시간 합계', dur(hours)));
+    tot.appendChild(el('hr'));
+    tot.appendChild(el('div', { 'class': 'r-total' }, [el('span', { text: '한 달 예상 인건비' }), el('span', { text: won(sum) })]));
+    tot.appendChild(el('div', { 'class': 'r-note', text: '결근이 없을 때 금액이에요. 4대보험, 퇴직금' + (state.five ? ', 연장수당은' : '은') + ' 빠져 있어요.' + (state.five ? ' 밤에 쉰 시간은 알 수 없어 야간 가산에서 빼지 않았어요.' : '') }));
+    if (low27 && new Date().getFullYear() < 2027) tot.appendChild(note(false, '2027년 1월 1일부터는 시급을 10,700원 이상으로 올려야 해요. 위의 2027년 최저 10,700을 누르면 내년 금액을 볼 수 있어요.'));
+    var g = $('gaps'); g.textContent = '';
+    if (state.all24) {
+      var gs = gaps();
+      if (!gs.length) g.appendChild(note(true, '24시간 동안 비는 시간이 없어요.'));
+      else g.appendChild(el('div', { 'class': 'status no' }, [el('strong', { text: '아무도 없는 시간' })].concat(gs.map(function (x) { return el('div', { text: dayList(x.days) + ' ' + (x.s === 0 && x.e === 1440 ? '하루 종일' : clock(x.s) + '~' + clock(x.e)) }); }))));
+    }
+    renderSheet();
+  }
+
+  /* ---------- 연결 ---------- */
+  function bindTop() {
+    $('g-wage').value = state.wage; $('g-five').checked = state.five; $('g-24').checked = state.all24;
+    $('g-title').value = state.title; $('g-from').value = state.from; $('g-memo').value = state.memo;
+  }
+  $('g-wage').addEventListener('input', function () { state.wage = this.value; refresh(); });
+  document.querySelectorAll('[data-wage]').forEach(function (b) { b.addEventListener('click', function () { $('g-wage').value = state.wage = b.dataset.wage; refresh(); }); });
+  $('g-five').addEventListener('change', function () { state.five = this.checked; refresh(); });
+  $('g-24').addEventListener('change', function () { state.all24 = this.checked; refresh(); });
+  [['g-title', 'title'], ['g-from', 'from'], ['g-memo', 'memo']].forEach(function (a) { $(a[0]).addEventListener('input', function () { state[a[1]] = this.value; refresh(); }); });
+  $('g-add').addEventListener('click', function () {
+    if (state.staff.length >= MAX) return;
+    state.staff.push(person('', [], shift(540, 900, 0))); renderStaff();
+    $('g-msg').textContent = state.staff.length >= MAX ? '직원은 10명까지 넣을 수 있어요.' : '';
+    var c = $('staff-list').lastChild; c.scrollIntoView({ block: 'center' }); c.querySelector('input').focus({ preventScroll: true });
+  });
+  armed($('g-clear'), '전체 지우기', function () {
+    state = base(); state.staff = [person('', [], shift(540, 900, 0))]; bindTop(); renderStaff();
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    $('g-msg').textContent = '모두 지웠어요. 첫 직원부터 새로 넣어 주세요. 아무것도 넣지 않고 다시 열면 예시가 나와요.';
+  });
+  $('g-print').addEventListener('click', function () { window.print(); });
+  bindTop(); renderStaff();
+})();
+</script>
+  <nav class="site-links" aria-label="사이트 정보">
+    <a href="./">계산기</a>
+    <a href="pop.html">행사 POP 만들기</a>
+    <a href="geunmupyo.html">알바 근무표 만들기</a>
+    <a href="juhyu.html">주휴수당 알아보기</a>
+    <a href="toejik.html">퇴직금 알아보기</a>
+    <a href="boheom.html">4대보험·두루누리 알아보기</a>
+    <a href="bugase.html">부가세 계산·신고 알아보기</a>
+    <a href="wiyakgeum.html">폐업·위약금 알아보기</a>
+    <a href="about.html">운영자 소개</a>
+    <a href="privacy.html">개인정보처리방침</a>
+    <a href="https://github.com/lungdary/lungdary.github.io/issues" target="_blank" rel="noopener">문의하기</a>
+  </nav>
+</div>
+</body>
+</html>
