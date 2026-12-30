@@ -282,6 +282,27 @@ nav.toc { border-bottom: 0; }
 .site-links { border-top: 2px dashed var(--line); padding-top: 18px; }
 .chip:hover, .chip:focus-visible { color: var(--on-pop); }
 </style>
+<style id="tidy">
+/* 표와 안내 글씨 맞추기: 낱말 중간에서 줄이 끊기지 않게, 안내 글씨는 모두 같은 크기로 */
+.calc { word-break: keep-all; overflow-wrap: break-word; }
+.field .hint { font-size: 0.9rem; }
+.receipt .r-sub { font-size: 0.88rem; }
+.receipt .r-note { font-size: 0.85rem; }
+/* 4대보험 요율표: 제목과 값을 모두 오른쪽 끝에 맞춘다 */
+.rates { table-layout: fixed; font-size: 1rem; }
+.rates th:first-child { width: 43%; }
+.rates th, .rates td { padding: 12px 14px; vertical-align: middle; }
+.rates th:not(:first-child), .rates td:not(:first-child) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rates td:first-child { font-weight: 700; }
+.rates small { display: block; font-size: 0.9rem; font-weight: 400; line-height: 1.45; color: var(--muted); }
+.rates .nb { white-space: nowrap; }
+@media (max-width: 480px) {
+  .rates th, .rates td { padding: 12px 4px; }
+  .rates th:first-child, .rates td:first-child { padding-left: 12px; width: 35%; }
+  .rates th:last-child, .rates td:last-child { padding-right: 12px; width: 23%; }
+}
+@media (max-width: 370px) { .rates { font-size: 0.9rem; } .rates .nb { white-space: normal; } }
+</style>
 <style id="pop-promo">
 .lead { word-break: keep-all; }
 /* 첫 화면의 행사 POP 만들기 바로가기 */
@@ -443,7 +464,7 @@ nav.toc { border-bottom: 0; }
             <option value="2027" selected>2027년 (2027년 1월분부터)</option>
             <option value="2026">2026년 (2026년 12월분까지)</option>
           </select>
-          <span class="hint" style="font-size:0.95rem">고른 연도의 4대보험 요율, 고용보험 가입 기준, 두루누리 지원율로 계산해요. 2027년부터 고용보험은 근무시간이 아니라 월 보수 80만원 이상인지로 봐요.</span>
+          <span class="hint">고른 연도의 4대보험 요율, 고용보험 가입 기준, 두루누리 지원율로 계산해요. 2027년부터 고용보험은 근무시간이 아니라 월 보수 80만원 이상인지로 봐요.</span>
         </div>
         <label class="check"><input type="checkbox" id="m-3mo" checked> 같은 매장에서 3개월 이상 계속 일할 예정이에요 (근무시간이 짧거나 월급이 적어도 고용보험 가입 대상)</label>
         <label class="check"><input type="checkbox" id="m-duru"> <span>두루누리 지원을 받는다고 보고 계산할래요 (국민연금·고용보험 <span id="m-durupct">60</span>% 감면)</span></label>
@@ -475,15 +496,15 @@ nav.toc { border-bottom: 0; }
     <div class="explain">
       <h3>2027년 4대보험 요율</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>보험</th><th>전체 요율</th><th>사장님</th><th>직원</th></tr></thead>
+        <table class="rates">
+          <thead><tr><th>보험</th><th>전체</th><th>사장님</th><th>직원</th></tr></thead>
           <tbody>
-            <tr><td>국민연금</td><td class="num">10%</td><td class="num">5%</td><td class="num">5%</td></tr>
-            <tr><td>건강보험</td><td class="num">7.19%</td><td class="num">3.595%</td><td class="num">3.595%</td></tr>
-            <tr><td>장기요양보험</td><td>건강보험료의 13.90%</td><td>반씩</td><td>반씩</td></tr>
-            <tr><td>고용보험 (실업급여)</td><td class="num">2.0%</td><td class="num">1.0%</td><td class="num">1.0%</td></tr>
-            <tr><td>고용안정·직업능력개발</td><td>150인 미만 0.25%</td><td class="num">0.25%</td><td class="num">없음</td></tr>
-            <tr><td>산재보험</td><td>업종별로 다름</td><td>전액</td><td class="num">없음</td></tr>
+            <tr><td>국민연금</td><td>10%</td><td>5%</td><td>5%</td></tr>
+            <tr><td>건강보험</td><td>7.19%</td><td>3.595%</td><td>3.595%</td></tr>
+            <tr><td>장기요양보험<small>건강보험료에 곱하는 비율</small></td><td>13.90%</td><td>절반</td><td>절반</td></tr>
+            <tr><td>고용보험<small>실업급여</small></td><td>2.0%</td><td>1.0%</td><td>1.0%</td></tr>
+            <tr><td>고용보험<small>고용안정·<wbr>직업능력개발 <span class="nb">(직원 150명 미만)</span></small></td><td>0.25%</td><td>0.25%</td><td>없음</td></tr>
+            <tr><td>산재보험<small>업종마다 요율이 다름</small></td><td>업종별</td><td>전액</td><td>없음</td></tr>
           </tbody>
         </table>
       </div>
@@ -629,8 +650,8 @@ nav.toc { border-bottom: 0; }
           <tbody>
             <tr><td>지원율</td><td><strong>보험료의 60%</strong> (2026년까지 80%)</td></tr>
             <tr><td>지원 기간</td><td>직원 1명당 생애 최대 <strong>36개월</strong></td></tr>
-            <tr><td>국민연금 월 최대</td><td class="num">사장님·직원 각 69,000원</td></tr>
-            <tr><td>고용보험 월 최대</td><td class="num">사장님 17,250원 · 직원 13,800원<br>(60%로 계산한 값)</td></tr>
+            <tr><td>국민연금 월 최대</td><td>사장님·직원 각 69,000원</td></tr>
+            <tr><td>고용보험 월 최대</td><td>사장님 17,250원 · 직원 13,800원<br>(60%로 계산한 값)</td></tr>
           </tbody>
         </table>
       </div>
