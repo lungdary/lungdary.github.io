@@ -445,6 +445,20 @@ dialog.pv::backdrop { background: #0a1222b3; }
   * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
 }
 </style>
+<style id="to-calc">
+/* 맨 위 메뉴의 '계산기로 가기' 버튼. 폰에서는 한 줄을 다 쓰고, 아래로 내리면 메뉴 줄만 남음 */
+nav.toc { align-items: center; }
+nav.toc a.to-calc { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 8px 18px; background: var(--accent); color: var(--on-accent); font-size: 1.06rem; }
+nav.toc a.to-calc:hover, nav.toc a.to-calc:focus-visible { outline: 3px solid var(--on-accent); outline-offset: -6px; }
+section.calc, #howto { scroll-margin-top: 80px; }
+@media (max-width: 600px) {
+  nav.toc { flex-wrap: wrap; gap: 8px 6px; top: calc(env(safe-area-inset-top, 0px) - 62px); }
+  nav.toc:has(.to-calc:focus-visible) { top: env(safe-area-inset-top, 0px); }
+  nav.toc a { padding-inline: 10px; }
+  nav.toc a.to-calc { flex: 1 0 100%; min-height: 52px; font-size: 1.15rem; box-shadow: none; }
+}
+@media (max-width: 354px) { section.calc, #howto { scroll-margin-top: 125px; } }
+</style>
 <style id="page-size"></style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8819614530219249" crossorigin="anonymous"></script>
 </head>
@@ -457,6 +471,7 @@ dialog.pv::backdrop { background: #0a1222b3; }
 </header>
 
 <nav class="toc" aria-label="바로가기">
+  <a class="to-calc" href="./"><span aria-hidden="true">←</span> 계산기로 가기</a>
   <a href="#make">상품 POP 만들기</a>
   <a href="#templates">손글씨 쇼카드</a>
   <a href="#howto">사용 방법</a>
