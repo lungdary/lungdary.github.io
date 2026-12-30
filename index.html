@@ -307,13 +307,6 @@ nav.toc { border-bottom: 0; }
   .pop-promo .pp-desc, .pop-promo .pp-go { grid-column: 1 / -1; }
   .pop-promo .pp-go { justify-self: stretch; text-align: center; }
 }
-/* 알바 근무표 만들기 바로가기 그림 */
-.pp-art.gm-art { padding: 12px 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-.gm-art i { height: 20px; border-radius: 4px; background: #e6ebf3; }
-.gm-art i.on { background: #1560f0; }
-.gm-art em { grid-column: 1 / -1; font-style: normal; font-size: 1.1rem; }
-.from-gm { font-size: 1rem; }
-@media (max-width: 560px) { .pp-art.gm-art { padding: 8px 6px; gap: 3px; } .gm-art i { height: 13px; } .gm-art em { font-size: 0.95rem; } }
 </style>
 
 <link rel="canonical" href="https://lungdary.github.io/">
@@ -344,16 +337,6 @@ nav.toc { border-bottom: 0; }
       <h2 class="pp-title">행사 POP 만들기</h2>
       <p class="pp-desc">1+1, 2+1, 할인 행사 POP를 직접 만들어 A4나 A5로 인쇄하세요. 무료이고 회원가입도 없습니다.</p>
       <span class="pp-go">POP 만들러 가기</span>
-    </div>
-  </a>
-
-  <!-- 알바 근무표 만들기 바로가기 -->
-  <a class="pop-promo" href="geunmupyo.html">
-    <div class="pp-art gm-art" aria-hidden="true"><em>근무표</em><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i></div>
-    <div class="pp-text">
-      <h2 class="pp-title">알바 근무표 만들기</h2>
-      <p class="pp-desc">요일과 시간만 고르면 근무표가 만들어집니다. 주휴수당 대상과 한 달 인건비도 바로 보고, A4로 인쇄하세요.</p>
-      <span class="pp-go">근무표 만들러 가기</span>
     </div>
   </a>
 
@@ -414,7 +397,6 @@ nav.toc { border-bottom: 0; }
   <!-- ② 월 인건비 -->
   <section class="calc" id="monthly">
     <h2>알바 1명 월 인건비 계산기</h2>
-    <p class="status ok from-gm" id="from-gm" hidden>근무표에서 직원 한 명의 시급과 근무시간을 가져왔어요. 요일마다 시간이 다르면 하루 평균으로 넣었으니, 휴게시간은 근무표의 안내를 봐 주세요. <a href="geunmupyo.html#result">근무표로 돌아가기</a></p>
     <div class="calc-grid">
       <form class="card" id="f-monthly" onsubmit="return false">
         <div class="field">
@@ -720,7 +702,6 @@ nav.toc { border-bottom: 0; }
   <nav class="site-links" aria-label="사이트 정보">
     <a href="./">계산기</a>
     <a href="pop.html">행사 POP 만들기</a>
-    <a href="geunmupyo.html">알바 근무표 만들기</a>
     <a href="juhyu.html">주휴수당 알아보기</a>
     <a href="toejik.html">퇴직금 알아보기</a>
     <a href="boheom.html">4대보험·두루누리 알아보기</a>
@@ -812,7 +793,6 @@ nav.toc { border-bottom: 0; }
     });
   }
 
-  var gmUneven = false;
   function calcMonthly() {
     var wage = num('m-wage'), daily = num('m-daily'), days = num('m-days'), night = num('m-night');
     var five = document.getElementById('m-five').checked, sev = document.getElementById('m-sev').checked;
@@ -876,8 +856,7 @@ nav.toc { border-bottom: 0; }
     else if (duru && gross >= RATE.duruLimit) flag(false, '월 보수가 270만원 이상이라 두루누리 지원을 반영하지 않았어요.');
     if (!(sanjaeRate > 0)) flag(false, '산재보험료율을 넣지 않아 산재보험은 합계에서 빠졌어요.');
     if (night > 0 && !five) flag(false, '4명 이하 매장은 야간 가산수당 의무가 없어 0원으로 계산했어요.');
-    if (gmUneven) flag(true, '요일마다 근무시간이 달라요. 휴게시간은 근무표의 안내를 봐 주세요.');
-    else if (daily >= 8) flag(true, '하루 ' + daily + '시간 근무라 근무 중간에 휴게시간 1시간 이상을 줘야 해요.');
+    if (daily >= 8) flag(true, '하루 ' + daily + '시간 근무라 근무 중간에 휴게시간 1시간 이상을 줘야 해요.');
     else if (daily > 4) flag(true, '하루 ' + daily + '시간 근무라 근무 중간에 휴게시간 30분 이상을 줘야 해요.');
     else if (daily === 4) flag(true, '하루 4시간 근무는 휴게 30분 이상이 원칙이에요. 2026년 12월 10일부터는 직원이 명시적으로 요청하면 생략할 수 있어요.');
     if (document.getElementById('m-small').checked && (insr.np || insr.emp) && gross < 2700000) flag(true, '월 보수 270만원 미만이라 두루누리 지원 대상일 수 있어요. ' + duruNames + (duruNames === '국민연금' ? ' 보험료' : '료') + '의 ' + duruPct + '%를 최대 36개월 지원받을 수 있어요.');
@@ -992,26 +971,7 @@ nav.toc { border-bottom: 0; }
   document.getElementById('m-rule').addEventListener('change', all);
   document.querySelectorAll('input').forEach(function (el) { el.addEventListener('input', all); el.addEventListener('change', all); });
   document.querySelectorAll('.chip[data-target]').forEach(function (b) { b.addEventListener('click', function () { document.getElementById(b.dataset.target).value = b.dataset.val; if (b.dataset.target === 'm-wage') document.getElementById('m-rule').value = b.dataset.val === '10320' ? '2026' : '2027'; all(); }); });
-  document.getElementById('m-daily').addEventListener('input', function () { gmUneven = false; all(); });
   restore();
-  // 근무표(geunmupyo.html)에서 넘어온 값 채우기: 주소 뒤 #geunmupyo&w=시급&d=하루시간&n=일수&t=야간&f=5명이상
-  function fromSchedule() {
-    if (location.hash.indexOf('#geunmupyo&') !== 0) return;
-    var q = {}; location.hash.slice(11).split('&').forEach(function (x) { var p = x.split('='); q[p[0]] = parseFloat(p[1]); });
-    if (!(q.w > 0 && q.d > 0 && q.d <= 24 && q.n >= 1 && q.n <= 7)) return;
-    document.getElementById('m-wage').value = q.w;
-    document.getElementById('m-daily').value = q.d;
-    document.getElementById('m-days').value = q.n;
-    document.getElementById('m-night').value = q.t >= 0 ? q.t : 0;
-    document.getElementById('m-five').checked = q.f === 1;
-    document.getElementById('m-absdays').value = 0;
-    document.getElementById('m-absweeks').value = 0;
-    document.getElementById('from-gm').hidden = false;
-    gmUneven = q.v === 1; // 요일마다 시간이 달라 하루 평균이면, 하루 기준 휴게 안내를 숨긴다
-    try { history.replaceState(null, '', '#monthly'); } catch (e) {}
-    document.getElementById('monthly').scrollIntoView();
-  }
-  fromSchedule();
   all();
   window.__calc = { weeklyHolidayPay: weeklyHolidayPay, threeMonthDays: threeMonthDays };
 })();
